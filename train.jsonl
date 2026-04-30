@@ -1,0 +1,2 @@
+{"input": "Obstacle detected: tree at 15m ahead.", "output": "Adjust course 5 degrees right to avoid obstacle."}
+{"input": "Obstacle detected: building at 20m ahead.", "output": "Increase altitude by 10m to clear obstacle."}

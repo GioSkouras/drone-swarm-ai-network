@@ -16,3 +16,9 @@ source install/setup.bash
 
 # start the simulation
 ros2 launch drone_description multi_drone.launch.py
+```
+
+### DO NOT RUN
+```bash
+ros2 pkg create --build-type ament_python drone_description
+```

@@ -213,3 +213,5 @@ build/
 install/
 log/
 
+src/drone_description/drone_description/auto_pilot.py
+src/drone_description/drone_description/city_traffic.py

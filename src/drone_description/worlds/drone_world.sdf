@@ -1,39 +1,316 @@
 <?xml version="1.0" ?>
 <sdf version="1.8">
   <world name="drone_world">
-    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
-    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
-    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
-    
-    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
-      <render_engine>ogre2</render_engine>
-    </plugin>
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
-      <pose>0 0 10 0 0 0</pose>
-      <diffuse>0.8 0.8 0.8 1</diffuse>
-      <specular>0.2 0.2 0.2 1</specular>
-      <attenuation>
-        <range>1000</range>
-        <constant>0.9</constant>
-        <linear>0.01</linear>
-        <quadratic>0.001</quadratic>
-      </attenuation>
-      <direction>-0.5 0.1 -0.9</direction>
+      <pose>0 0 50 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.5 0.5 -0.8</direction>
     </light>
 
+    <!-- ΜΗΤΡΟΠΟΛΙΤΙΚΟ ΕΔΑΦΟΣ 1200x1200 -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
-        <collision name="collision">
-          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
-          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse><specular>0.8 0.8 0.8 1</specular></material>
+        <collision name="collision"><geometry><plane><normal>0 0 1</normal><size>1200 1200</size></plane></geometry></collision>
+        <visual name="visual"><geometry><plane><normal>0 0 1</normal><size>1200 1200</size></plane></geometry>
+          <material><ambient>0.2 0.4 0.2 1</ambient><diffuse>0.2 0.4 0.2 1</diffuse></material>
         </visual>
       </link>
     </model>
+
+    <!-- ================= 6 ΛΕΩΦΟΡΟΙ (Μήκους 1200μ) ΜΕ ΤΑ ΔΙΚΑ ΣΟΥ ΧΡΩΜΑΤΑ ================= -->
+    <model name="road_h1"><static>true</static><pose>0 300 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+    <model name="road_h2"><static>true</static><pose>0 0 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+    <model name="road_h3"><static>true</static><pose>0 -300 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+
+    <model name="road_v1"><static>true</static><pose>300 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 8</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+    <model name="road_v2"><static>true</static><pose>0 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 8</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+    <model name="road_v3"><static>true</static><pose>-300 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 8</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse><specular>0.05 0.05 0.05 1</specular></material></visual></link></model>
+
+    <!-- ΔΙΑΓΡΑΜΜΙΣΕΙΣ -->
+    <model name="lane_m_h1"><static>true</static><pose>0 300 0.02 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.6</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+    <model name="lane_m_h2"><static>true</static><pose>0 0 0.02 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.6</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+    <model name="lane_m_h3"><static>true</static><pose>0 -300 0.02 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.6</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+    <model name="lane_m_v1"><static>true</static><pose>300 0 0.025 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.5</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+    <model name="lane_m_v2"><static>true</static><pose>0 0 0.025 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.5</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+    <model name="lane_m_v3"><static>true</static><pose>-300 0 0.025 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>1200 0.5</size></plane></geometry><material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.95 0.95 0.95 1</diffuse><specular>0.2 0.2 0.2 1</specular></material></visual></link></model>
+
+    <!-- ΠΕΖΟΔΡΟΜΙΑ -->
+    <model name="sw_h1_n"><static>true</static><pose>0 307 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_h1_s"><static>true</static><pose>0 293 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_h2_n"><static>true</static><pose>0 7 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_h2_s"><static>true</static><pose>0 -7 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_h3_n"><static>true</static><pose>0 -293 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_h3_s"><static>true</static><pose>0 -307 0.03 0 0 0</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    
+    <model name="sw_v1_e"><static>true</static><pose>307 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_v1_w"><static>true</static><pose>293 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_v2_e"><static>true</static><pose>7 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_v2_w"><static>true</static><pose>-7 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_v3_e"><static>true</static><pose>-293 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+    <model name="sw_v3_w"><static>true</static><pose>-307 0 0.035 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><box><size>1200 2 0.2</size></box></geometry><material><ambient>0.5 0.5 0.52 1</ambient><diffuse>0.65 0.65 0.68 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual></link></model>
+
+
+    <!-- ΔΕΝΤΡΑ (Τα δικά σου, σκορπισμένα) -->
+    <model name="tree_1"><static>true</static><pose>50 20 0 0 0 0</pose>
+      <link name="l">
+        <visual name="trunk"><pose>0 0 1 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry>
+        <material><ambient>0.35 0.2 0.1 1</ambient><diffuse>0.45 0.28 0.15 1</diffuse></material></visual>
+        <visual name="crown"><pose>0 0 2.3 0 0 0</pose><geometry><sphere><radius>1.2</radius></sphere></geometry>
+        <material><ambient>0.1 0.4 0.1 1</ambient><diffuse>0.15 0.6 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="tree_2"><static>true</static><pose>-50 20 0 0 0 0</pose>
+      <link name="l">
+        <visual name="trunk"><pose>0 0 1 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry>
+        <material><ambient>0.35 0.2 0.1 1</ambient><diffuse>0.45 0.28 0.15 1</diffuse></material></visual>
+        <visual name="crown"><pose>0 0 2.3 0 0 0</pose><geometry><sphere><radius>1.2</radius></sphere></geometry>
+        <material><ambient>0.1 0.4 0.1 1</ambient><diffuse>0.15 0.6 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="tree_3"><static>true</static><pose>120 -20 0 0 0 0</pose>
+      <link name="l">
+        <visual name="trunk"><pose>0 0 1 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry>
+        <material><ambient>0.35 0.2 0.1 1</ambient><diffuse>0.45 0.28 0.15 1</diffuse></material></visual>
+        <visual name="crown"><pose>0 0 2.3 0 0 0</pose><geometry><sphere><radius>1.2</radius></sphere></geometry>
+        <material><ambient>0.1 0.4 0.1 1</ambient><diffuse>0.15 0.6 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+    <model name="tree_4"><static>true</static><pose>-120 -20 0 0 0 0</pose>
+      <link name="l">
+        <visual name="trunk"><pose>0 0 1 0 0 0</pose><geometry><cylinder><radius>0.25</radius><length>2.0</length></cylinder></geometry>
+        <material><ambient>0.35 0.2 0.1 1</ambient><diffuse>0.45 0.28 0.15 1</diffuse></material></visual>
+        <visual name="crown"><pose>0 0 2.3 0 0 0</pose><geometry><sphere><radius>1.2</radius></sphere></geometry>
+        <material><ambient>0.1 0.4 0.1 1</ambient><diffuse>0.15 0.6 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+
+
+    <!-- ================= ΤΑ ΔΙΚΑ ΣΟΥ 14 ΚΤΙΡΙΑ (Απλωμένα στα νέα οικοδομικά τετράγωνα) ================= -->
+    <model name="building_1"><static>true</static><pose>150 150 15 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>15 20 30</size></box></geometry>
+      <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.7 0.7 0.8 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>15 20 30</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_2"><static>true</static><pose>-150 150 10 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>15 15 20</size></box></geometry>
+      <material><ambient>0.6 0.45 0.3 1</ambient><diffuse>0.75 0.55 0.35 1</diffuse><specular>0.1 0.08 0.05 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>15 15 20</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_3"><static>true</static><pose>150 -150 5 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>25 20 10</size></box></geometry>
+      <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse><specular>0.12 0.12 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>25 20 10</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_4"><static>true</static><pose>-150 -150 12.5 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>20 30 25</size></box></geometry>
+      <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.9 0.9 0.9 1</diffuse><specular>0.12 0.12 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>20 30 25</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_5"><static>true</static><pose>450 150 8 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>12 16 16</size></box></geometry>
+      <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.75 0.75 0.8 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>12 16 16</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_6"><static>true</static><pose>-450 150 6 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>10 18 12</size></box></geometry>
+      <material><ambient>0.55 0.5 0.45 1</ambient><diffuse>0.7 0.65 0.6 1</diffuse><specular>0.1 0.08 0.06 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>10 18 12</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_7"><static>true</static><pose>450 -150 10 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>14 12 20</size></box></geometry>
+      <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.75 0.75 0.82 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>14 12 20</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_8"><static>true</static><pose>-450 -150 9 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>16 14 18</size></box></geometry>
+      <material><ambient>0.65 0.6 0.5 1</ambient><diffuse>0.8 0.75 0.65 1</diffuse><specular>0.1 0.09 0.07 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>16 14 18</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_9"><static>true</static><pose>150 450 15 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>20 20 30</size></box></geometry>
+      <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>20 20 30</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_10"><static>true</static><pose>-150 450 20 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>15 25 40</size></box></geometry>
+      <material><ambient>0.3 0.5 0.6 1</ambient><diffuse>0.4 0.6 0.7 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>15 25 40</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_11"><static>true</static><pose>150 -450 10 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>25 15 20</size></box></geometry>
+      <material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>25 15 20</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_12"><static>true</static><pose>-150 -450 25 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>20 20 50</size></box></geometry>
+      <material><ambient>0.2 0.2 0.3 1</ambient><diffuse>0.3 0.3 0.4 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>20 20 50</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_13"><static>true</static><pose>-450 450 10 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>30 15 20</size></box></geometry>
+      <material><ambient>0.5 0.6 0.5 1</ambient><diffuse>0.6 0.7 0.6 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>30 15 20</size></box></geometry></collision></link>
+    </model>
+    
+    <model name="building_14"><static>true</static><pose>450 -450 12 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>25 20 24</size></box></geometry>
+      <material><ambient>0.7 0.4 0.4 1</ambient><diffuse>0.8 0.5 0.5 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>25 20 24</size></box></geometry></collision></link>
+    </model>
+
+    <!-- ΤΑ 10 ΕΠΙΠΛΕΟΝ ΚΤΙΡΙΑ (ΓΙΑ ΝΑ ΓΕΜΙΣΕΙ ΤΟ 1200x1200, με τα δικά σου υλικά) -->
+    <model name="building_15"><static>true</static><pose>450 450 18 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>20 30 36</size></box></geometry>
+      <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.7 0.7 0.8 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>20 30 36</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_16"><static>true</static><pose>150 250 12 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>18 22 24</size></box></geometry>
+      <material><ambient>0.6 0.45 0.3 1</ambient><diffuse>0.75 0.55 0.35 1</diffuse><specular>0.1 0.08 0.05 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>18 22 24</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_17"><static>true</static><pose>-150 -250 8 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>25 25 16</size></box></geometry>
+      <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse><specular>0.12 0.12 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>25 25 16</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_18"><static>true</static><pose>-450 -250 20 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>15 15 40</size></box></geometry>
+      <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.9 0.9 0.9 1</diffuse><specular>0.12 0.12 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>15 15 40</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_19"><static>true</static><pose>250 150 14 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>22 18 28</size></box></geometry>
+      <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.75 0.75 0.8 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>22 18 28</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_20"><static>true</static><pose>-250 450 11 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>16 26 22</size></box></geometry>
+      <material><ambient>0.55 0.5 0.45 1</ambient><diffuse>0.7 0.65 0.6 1</diffuse><specular>0.1 0.08 0.06 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>16 26 22</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_21"><static>true</static><pose>250 -450 16 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>30 20 32</size></box></geometry>
+      <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.75 0.75 0.82 1</diffuse><specular>0.1 0.1 0.12 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>30 20 32</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_22"><static>true</static><pose>-450 250 9 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>14 14 18</size></box></geometry>
+      <material><ambient>0.65 0.6 0.5 1</ambient><diffuse>0.8 0.75 0.65 1</diffuse><specular>0.1 0.09 0.07 1</specular></material></visual>
+      <collision name="c"><geometry><box><size>14 14 18</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_23"><static>true</static><pose>250 -150 13 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>25 18 26</size></box></geometry>
+      <material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>25 18 26</size></box></geometry></collision></link>
+    </model>
+
+    <model name="building_24"><static>true</static><pose>-250 -150 22 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><box><size>20 30 44</size></box></geometry>
+      <material><ambient>0.3 0.5 0.6 1</ambient><diffuse>0.4 0.6 0.7 1</diffuse></material></visual>
+      <collision name="c"><geometry><box><size>20 30 44</size></box></geometry></collision></link>
+    </model>
+
+    <!-- ΝΟΣΟΚΟΜΕΙΟ (Το δικό σου) -->
+    <model name="hospital"><static>true</static><pose>250 250 6 0 0 0</pose>
+      <link name="link">
+        <visual name="v"><geometry><box><size>22 18 12</size></box></geometry>
+        <material><ambient>0.8 0.8 0.85 1</ambient><diffuse>0.9 0.9 0.95 1</diffuse><specular>0.15 0.15 0.2 1</specular></material></visual>
+        <visual name="sign"><pose>0 9 6 0 0 0</pose><geometry><box><size>6 1 6</size></box></geometry>
+        <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>1 0.15 0.15 1</diffuse><emissive>0.6 0.1 0.1 1</emissive></material></visual>
+        <collision name="c"><geometry><box><size>22 18 12</size></box></geometry></collision>
+      </link>
+    </model>
+
+    <model name="hospital_goal"><static>true</static><pose>250 240 0.2 0 0 0</pose>
+      <link name="link"><visual name="v"><geometry><cylinder><radius>1.2</radius><length>0.4</length></cylinder></geometry>
+      <material><ambient>0.2 0.8 0.2 1</ambient><diffuse>0.25 0.95 0.25 1</diffuse><emissive>0.15 0.6 0.15 1</emissive></material></visual></link>
+    </model>
+
+
+    <!-- ================= 21 ΚΙΝΟΥΜΕΝΑ ΟΧΗΜΑΤΑ (Σκορπισμένα στους νέους μεγάλους δρόμους) ================= -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/openrobotics/models/ambulance2</uri>
+      <name>ambulance</name>
+      <pose>0 -150 0 0 0 1.5708</pose>
+      <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin>
+    </include>
+
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car1</name><pose>400 0 0 0 0 3.14159</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car2</name><pose>-400 0 0 0 0 0</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car3</name><pose>300 250 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car4</name><pose>-300 400 0 0 0 -1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car5</name><pose>250 300 0 0 0 0</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car6</name><pose>-150 -300 0 0 0 3.14159</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car7</name><pose>0 450 0 0 0 -1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car8</name><pose>0 -350 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car9</name><pose>300 -150 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car10</name><pose>-300 -450 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car11</name><pose>450 300 0 0 0 3.14159</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car12</name><pose>-450 -300 0 0 0 0</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car13</name><pose>150 0 0 0 0 0</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car14</name><pose>-150 0 0 0 0 3.14159</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car15</name><pose>300 100 0 0 0 -1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car16</name><pose>-300 100 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car17</name><pose>500 -300 0 0 0 3.14159</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car18</name><pose>-500 300 0 0 0 0</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>car19</name><pose>0 200 0 0 0 1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>car20</name><pose>0 -200 0 0 0 -1.5708</pose><plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin></include>
+
+
+    <!-- ================= 20 ΠΑΡΚΑΡΙΣΜΕΝΑ (Στα πεζοδρόμια) ================= -->
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car1</name><pose>150 7 0 0 0 0</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car2</name><pose>-150 -7 0 0 0 3.14159</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car3</name><pose>307 150 0 0 0 1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car4</name><pose>293 -150 0 0 0 -1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car5</name><pose>-307 200 0 0 0 1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car6</name><pose>-293 -200 0 0 0 -1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car7</name><pose>350 307 0 0 0 0</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car8</name><pose>-350 293 0 0 0 3.14159</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car9</name><pose>400 -293 0 0 0 3.14159</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car10</name><pose>-400 -307 0 0 0 0</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car11</name><pose>7 350 0 0 0 1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car12</name><pose>-7 -350 0 0 0 -1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car13</name><pose>7 -150 0 0 0 1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car14</name><pose>-7 150 0 0 0 -1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car15</name><pose>250 7 0 0 0 0</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car16</name><pose>-250 -7 0 0 0 3.14159</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car17</name><pose>307 -50 0 0 0 1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car18</name><pose>-293 50 0 0 0 -1.5708</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/suv</uri><name>parked_car19</name><pose>150 293 0 0 0 3.14159</pose></include>
+    <include><uri>https://fuel.gazebosim.org/1.0/openrobotics/models/pickup</uri><name>parked_car20</name><pose>-150 307 0 0 0 0</pose></include>
+
   </world>
 </sdf>

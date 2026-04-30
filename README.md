@@ -14,6 +14,9 @@ colcon build
 # setup the env
 source install/setup.bash
 
+# Setup ros2
+source /opt/ros/jazzy/setup.bash
+
 # start the simulation
 ros2 launch drone_description multi_drone.launch.py
 ```

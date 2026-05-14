@@ -215,3 +215,10 @@ log/
 
 src/drone_description/drone_description/auto_pilot.py
 src/drone_description/drone_description/city_traffic.py
+
+
+
+#object detection (yolo) Skouras
+drone_env/
+*.pt
+test.jpg

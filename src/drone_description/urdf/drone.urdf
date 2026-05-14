@@ -97,43 +97,43 @@
   </gazebo>
 
 
-  <!-- ================= L I D A R ================= -->
+  <!-- LIDAR -->
   <gazebo reference="base_link">
     <sensor name="lidar_sensor" type="gpu_lidar">
       <always_on>true</always_on>
-      <visualize>true</visualize> <!-- Κάντο false αν σου κολλάει το PC -->
+      <visualize>true</visualize> <!-- kanto false an kollaei to PC -->
       <update_rate>10</update_rate>
-      <pose>0 0 0.1 0 0 0</pose> <!-- Τοποθετημένο λίγο πιο πάνω από το κέντρο -->
+      <pose>0 0 0.1 0 0 0</pose> <!-- ligo panw apo to kentro -->
       <topic>scan</topic>
       <ray>
         <scan>
           <horizontal>
-            <samples>360</samples> <!-- 360 ακτίνες σε κύκλο -->
+            <samples>360</samples> <!-- 360 aktines se kyklo -->
             <resolution>1</resolution>
-            <min_angle>-3.14159</min_angle> <!-- Από -180 μοίρες... -->
-            <max_angle>3.14159</max_angle>  <!-- ...μέχρι +180 μοίρες -->
+            <min_angle>-3.14159</min_angle> <!-- apo -180 moires -->
+            <max_angle>3.14159</max_angle>  <!-- mexri +180 moires -->
           </horizontal>
         </scan>
         <range>
-          <min>0.1</min> <!-- Δεν βλέπει πιο κοντά από 10 εκατοστά -->
-          <max>20.0</max> <!-- Βλέπει μέχρι 20 μέτρα μακριά -->
+          <min>0.1</min> <!-- panw apo 10cm -->
+          <max>20.0</max> <!-- mexri 20m -->
           <resolution>0.01</resolution>
         </range>
       </ray>
     </sensor>
   </gazebo>
 
-  <!-- ================= I M U ================= -->
+  <!-- IMU -->
   <gazebo reference="base_link">
     <sensor name="imu_sensor" type="imu">
       <always_on>true</always_on>
-      <update_rate>50</update_rate> <!-- 50 μετρήσεις το δευτερόλεπτο -->
+      <update_rate>50</update_rate> <!-- 50 metrhseis/sec -->
       <visualize>true</visualize>
       <topic>imu</topic>
     </sensor>
   </gazebo>
 
-  <!-- ================= G P S (NavSat) ================= -->
+  <!-- GPS (NavSat) -->
   <gazebo reference="base_link">
     <sensor name="gps_sensor" type="navsat">
       <always_on>true</always_on>

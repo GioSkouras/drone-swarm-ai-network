@@ -156,9 +156,19 @@
     <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ambulance</uri>
       <name>hero_ambulance</name>
-      <pose>-200 -200 0.015 0 0 1.5708</pose>
+      <pose>-200 -200 0.5 0 0 1.5708</pose>
+      <static>false</static>
+      
       <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin>
+      
+      <plugin filename="libgz-sim-odometry-publisher-system.so" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>hero_ambulance</robot_base_frame>
+        <odom_topic>/model/hero_ambulance/odometry</odom_topic>
+        <dimensions>2</dimensions>
+      </plugin>
     </include>
+
 
   </world>
 </sdf>

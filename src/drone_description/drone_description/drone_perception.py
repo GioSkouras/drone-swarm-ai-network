@@ -34,33 +34,40 @@ class DronePerceptionNode(Node):
             
         self.get_logger().info('To Mati tou Drone 1 Ksypnhse! Perimenw eikona...')
 
-    def camera_callback(self, msg):
+   def camera_callback(self, msg):
         try:
             cv_image = self.bridge.imgmsg_to_cv2(msg, "bgr8")
             
+            # Keep confidence a little lower here so we catch the split-confidence guesses
+            results = self.model(cv_image, conf=0.30, verbose=False) 
             
-            # Add `conf=0.40` so the model filters out low-confidence boxes
-            results = self.model(cv_image, conf=0.40, verbose=False)
+            # 🟢 NEW: The Class Consolidation Map
+            category_map = {
+                "truck-s-": "Truck", "truck-m-": "Truck", "truck-l-": "Truck", "truck-xl-": "Truck",
+                "small truck": "Truck", "mid truck": "Truck", "big truck": "Truck",
+                "bus-s-": "Bus", "bus-l-": "Bus", "small bus": "Bus", "big bus": "Bus",
+                "awning-tricycle": "Tricycle"
+            }
             
             for result in results[0].boxes:
                 cls_id = int(result.cls[0])
                 conf = float(result.conf[0])
-                label = self.model.names[cls_id]
+                raw_label = self.model.names[cls_id]
                 
-                # Previously the code checked `if conf > 0.40:` and `break`ed after the first match.
-                # Now we publish every detection returned by YOLO (no early exit).
+                # 🟢 NEW: If the raw label is in our map, rename it to the Master Class!
+                # If it's not in the map (like 'car' or 'drone'), keep it exactly as it is.
+                final_label = category_map.get(raw_label, raw_label).capitalize()
+                
                 detection_data = {
                     "drone_id": "drone_1",
-                    "object": label,
+                    "object": final_label,
                     "confidence": round(conf, 2)
                 }
                 
                 payload = json.dumps(detection_data)
                 self.get_logger().info(f"YOLO ENTOPISE: {payload}")
-                
                 self.mqtt_client.publish("swarm/alerts", payload)
-                
-               
+            
             annotated_frame = results[0].plot()
             cv2.imshow("Drone 1 - YOLO Vision", annotated_frame)
             cv2.waitKey(1)

@@ -31,6 +31,7 @@ setup(
             'auto_pilot = drone_description.auto_pilot:main',
             'city_traffic = drone_description.city_traffic:main',
             'drone_perception = drone_description.drone_perception:main',
+            'drone_perception_old = drone_description.drone_perception_old:main',
         ],
     },
 )

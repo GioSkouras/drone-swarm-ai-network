@@ -15,7 +15,7 @@ class DronePerceptionNode(Node):
         super().__init__('drone_perception_node')
         
         self.bridge = CvBridge()
-        self.model = YOLO('best.pt') 
+        self.model = YOLO('best15kv1.pt') 
         
         # dhmioyrgia pelath MQTT
         self.mqtt_client = mqtt.Client(client_id="Drone1_Publisher")
@@ -44,7 +44,7 @@ class DronePerceptionNode(Node):
                 cls_id = int(result.cls[0])
                 conf = float(result.conf[0])
                 label = self.model.names[cls_id]
-                
+                 
                 # 40% gia na pianei pio eukola
                 if conf > 0.40: 
                     detection_data = {

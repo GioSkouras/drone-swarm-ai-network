@@ -97,7 +97,7 @@ def generate_launch_description():
                 '/model/car7/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
                 '/model/car8/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
                 
-                '/camera/image_raw@sensor_msgs/msg/Image@gz.msgs.Image'
+                '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image'
             ],
             remappings=[
                 ('/model/drone1/cmd_vel', '/drone1/cmd_vel'),

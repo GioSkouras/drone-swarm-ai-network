@@ -220,5 +220,6 @@ src/drone_description/drone_description/city_traffic.py
 
 #object detection (yolo) Skouras
 drone_env/
-*.pt
+best.pt
+#yolov8n.pt
 test.jpg

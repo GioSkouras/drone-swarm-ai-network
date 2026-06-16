@@ -13,7 +13,7 @@ import time
 
 # --- Global shared state ---
 latest_raw_frame = None
-latest_detections = [] # CHANGED: Storing box coordinates instead of full frames
+latest_detections = [] 
 frame_lock = threading.Lock()
 
 class DronePerceptionNode(Node):
@@ -47,9 +47,23 @@ class DronePerceptionNode(Node):
         except Exception as e:
             self.get_logger().error(f'Sfalma sthn eikona: {e}')
 
-def yolo_worker(node, mqtt_client, category_map):
+def yolo_worker(node, mqtt_client):
     global latest_raw_frame, latest_detections
     model = YOLO('best15kv1.pt') 
+    
+    # Define the cleanup map inside the worker
+    category_map = {
+        "pedestrian": "Person",
+        "people": "Person",
+        "car": "Car",
+        "van": "Car",
+        "truck": "Truck",
+        "bus": "Truck",
+        "tricycle": "Motorcycle",
+        "motor": "Motorcycle",
+        "bicycle": "Bicycle",
+        "awning-tricycle": "Tricycle"
+    }
     
     while rclpy.ok():
         frame_to_process = None
@@ -59,22 +73,24 @@ def yolo_worker(node, mqtt_client, category_map):
                 frame_to_process = latest_raw_frame.copy()
         
         if frame_to_process is not None:
-            # PRO TIP: use model.track() instead of model() to stop boxes from flickering!
             results = model.track(frame_to_process, conf=0.30, persist=True, verbose=False) 
-            
             current_boxes = []
             
             if results[0].boxes is not None:
                 for result in results[0].boxes:
-                    # Extract coordinates safely
                     x1, y1, x2, y2 = map(int, result.xyxy[0].tolist())
                     cls_id = int(result.cls[0])
                     conf = float(result.conf[0])
+                    
                     raw_label = model.names[cls_id]
                     
-                    final_label = category_map.get(raw_label, raw_label).capitalize()
+                    # Look up the clean name. If it's not in the map, capitalize the raw name.
+                    final_label = category_map.get(raw_label, raw_label.capitalize())
                     
-                    # Save for UI drawing
+                    # OPTIONAL FILTER: Only alert for targets your project actually cares about
+                    if final_label not in ["Person", "Car", "Truck", "Bus"]:
+                        continue
+                    
                     current_boxes.append((x1, y1, x2, y2, final_label, conf))
                     
                     detection_data = {
@@ -88,7 +104,7 @@ def yolo_worker(node, mqtt_client, category_map):
                     mqtt_client.publish("swarm/alerts", payload)
             
             with frame_lock:
-                latest_detections = current_boxes # Update shared state with new boxes
+                latest_detections = current_boxes
         else:
             time.sleep(0.01)
 
@@ -106,15 +122,10 @@ def main(args=None):
         node.get_logger().info('✅ To Diktyo MQTT syndethike me epityxia!')
     except Exception as e:
         node.get_logger().error(f'❌ Apotyxia syndeshs MQTT: {e}')
-        
-    category_map = {
-        "truck-s-": "Truck", "truck-m-": "Truck", "truck-l-": "Truck", "truck-xl-": "Truck",
-        "small truck": "Truck", "mid truck": "Truck", "big truck": "Truck",
-        "bus-s-": "Bus", "bus-l-": "Bus", "small bus": "Bus", "big bus": "Bus",
-        "awning-tricycle": "Tricycle"
-    }
 
-    yolo_thread = threading.Thread(target=yolo_worker, args=(node, mqtt_client, category_map), daemon=True)
+    # Removed the category_map dictionary initialization completely from here
+
+    yolo_thread = threading.Thread(target=yolo_worker, args=(node, mqtt_client), daemon=True)
     yolo_thread.start()
 
     # ==========================================
@@ -128,9 +139,7 @@ def main(args=None):
         
         with frame_lock:
             if latest_raw_frame is not None:
-                # ALWAYS grab the latest fast raw frame
                 display_frame = latest_raw_frame.copy() 
-                # Grab whatever the last known boxes are
                 boxes_to_draw = list(latest_detections) 
 
         if display_frame is not None:

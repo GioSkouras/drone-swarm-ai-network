@@ -49,7 +49,7 @@ class DronePerceptionNode(Node):
 
 def yolo_worker(node, mqtt_client):
     global latest_raw_frame, latest_detections
-    model = YOLO('best15kv1.pt') 
+    model = YOLO('newway.pt') 
     
     # Define the cleanup map inside the worker
     category_map = {

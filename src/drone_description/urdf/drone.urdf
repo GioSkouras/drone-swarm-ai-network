@@ -72,9 +72,9 @@
   </gazebo>
 
   <gazebo reference="base_link">
-        <sensor name="front_camera" type="camera">
-        <pose>0 0 -0.2 0 1.5708 0</pose> 
-        <camera>
+    <sensor name="front_camera" type="camera">
+      <pose>0.2 0 -0.05 0 0.2 0</pose> 
+      <camera>
         <horizontal_fov>1.047</horizontal_fov>
         <image>
           <width>640</width>
@@ -88,7 +88,7 @@
       <always_on>1</always_on>
       <update_rate>30</update_rate>
       <visualize>true</visualize>
-      <topic>camera/image_raw</topic>
+      <topic>/camera/image_raw</topic>
     </sensor>
   </gazebo>
 
@@ -97,44 +97,40 @@
       </plugin>
   </gazebo>
 
-
-  <!-- LIDAR -->
   <gazebo reference="base_link">
     <sensor name="lidar_sensor" type="gpu_lidar">
       <always_on>true</always_on>
-      <visualize>true</visualize> <!-- kanto false an kollaei to PC -->
+      <visualize>true</visualize>
       <update_rate>10</update_rate>
-      <pose>0 0 0.1 0 0 0</pose> <!-- ligo panw apo to kentro -->
+      <pose>0 0 0.1 0 0 0</pose>
       <topic>scan</topic>
       <ray>
         <scan>
           <horizontal>
-            <samples>360</samples> <!-- 360 aktines se kyklo -->
+            <samples>360</samples>
             <resolution>1</resolution>
-            <min_angle>-3.14159</min_angle> <!-- apo -180 moires -->
-            <max_angle>3.14159</max_angle>  <!-- mexri +180 moires -->
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
           </horizontal>
         </scan>
         <range>
-          <min>0.1</min> <!-- panw apo 10cm -->
-          <max>20.0</max> <!-- mexri 20m -->
+          <min>0.1</min>
+          <max>20.0</max>
           <resolution>0.01</resolution>
         </range>
       </ray>
     </sensor>
   </gazebo>
 
-  <!-- IMU -->
   <gazebo reference="base_link">
     <sensor name="imu_sensor" type="imu">
       <always_on>true</always_on>
-      <update_rate>50</update_rate> <!-- 50 metrhseis/sec -->
+      <update_rate>50</update_rate>
       <visualize>true</visualize>
       <topic>imu</topic>
     </sensor>
   </gazebo>
 
-  <!-- GPS (NavSat) -->
   <gazebo reference="base_link">
     <sensor name="gps_sensor" type="navsat">
       <always_on>true</always_on>

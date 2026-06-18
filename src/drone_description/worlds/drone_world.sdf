@@ -27,7 +27,6 @@
       <specular>0.2 0.2 0.2 1</specular>
     </light>
 
-    <!-- edafos 500x500 -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
@@ -38,137 +37,77 @@
       </link>
     </model>
 
-    <!-- 5 orizontioi dromoi -->
     <model name="road_h1"><static>true</static><pose>0 200 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_h2"><static>true</static><pose>0 100 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_h3"><static>true</static><pose>0 0 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_h4"><static>true</static><pose>0 -100 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_h5"><static>true</static><pose>0 -200 0.01 0 0 0</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
 
-    <!-- 5 kathetoi dromoi -->
     <model name="road_v1"><static>true</static><pose>200 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_v2"><static>true</static><pose>100 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_v3"><static>true</static><pose>0 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_v4"><static>true</static><pose>-100 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
     <model name="road_v5"><static>true</static><pose>-200 0 0.015 0 0 1.5708</pose><link name="l"><visual name="v"><geometry><plane><normal>0 0 1</normal><size>500 10</size></plane></geometry><material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.25 0.25 0.25 1</diffuse></material></visual></link></model>
 
-    <!-- 16 oikodomika tetragwna -->
-    
-    <!-- seira 1 (panw) -->
-    <model name="block_1_1"><static>true</static><pose>-150 150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 15 0 0 0</pose><geometry><box><size>50 60 30</size></box></geometry><material><ambient>0.4 0.5 0.6 1</ambient><diffuse>0.5 0.6 0.7 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision>
-      <collision name="c_bldg"><pose>0 0 15 0 0 0</pose><geometry><box><size>50 60 30</size></box></geometry></collision>
-    </link></model>
-    
-    <model name="block_1_2"><static>true</static><pose>-50 150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>60 40 20</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision>
-      <collision name="c_bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>60 40 20</size></box></geometry></collision>
-    </link></model>
+    <model name="block_1_1"><static>true</static><pose>-150 150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 15 0 0 0</pose><geometry><box><size>50 60 30</size></box></geometry><material><ambient>0.4 0.5 0.6 1</ambient><diffuse>0.5 0.6 0.7 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 15 0 0 0</pose><geometry><box><size>50 60 30</size></box></geometry></collision></link></model>
+    <model name="block_1_2"><static>true</static><pose>-50 150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>60 40 20</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>60 40 20</size></box></geometry></collision></link></model>
+    <model name="block_1_3"><static>true</static><pose>50 150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 20 0 0 0</pose><geometry><box><size>40 50 40</size></box></geometry><material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 20 0 0 0</pose><geometry><box><size>40 50 40</size></box></geometry></collision></link></model>
+    <model name="hospital_block"><static>true</static><pose>150 150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 8 0 0 0</pose><geometry><box><size>50 50 16</size></box></geometry><material><ambient>0.9 0.9 0.95 1</ambient><diffuse>1.0 1.0 1.0 1</diffuse></material></visual><visual name="sign"><pose>0 26 12 0 0 0</pose><geometry><box><size>8 2 8</size></box></geometry><material><ambient>0.9 0.1 0.1 1</ambient><diffuse>1 0.15 0.15 1</diffuse><emissive>0.8 0.1 0.1 1</emissive></material></visual><visual name="goal_light"><pose>0 0 16.5 0 0 0</pose><geometry><cylinder><radius>3.0</radius><length>1.0</length></cylinder></geometry><material><ambient>0.1 0.8 0.1 1</ambient><diffuse>0.2 0.9 0.2 1</diffuse><emissive>0.2 0.8 0.2 1</emissive></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 8 0 0 0</pose><geometry><box><size>50 50 16</size></box></geometry></collision></link></model>
+    <model name="block_2_1"><static>true</static><pose>-150 50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 12 0 0 0</pose><geometry><box><size>45 45 24</size></box></geometry><material><ambient>0.5 0.4 0.4 1</ambient><diffuse>0.6 0.5 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 12 0 0 0</pose><geometry><box><size>45 45 24</size></box></geometry></collision></link></model>
+    <model name="block_2_2"><static>true</static><pose>-50 50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 18 0 0 0</pose><geometry><box><size>30 60 36</size></box></geometry><material><ambient>0.4 0.6 0.5 1</ambient><diffuse>0.5 0.7 0.6 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 18 0 0 0</pose><geometry><box><size>30 60 36</size></box></geometry></collision></link></model>
+    <model name="block_2_3"><static>true</static><pose>50 50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>50 50 20</size></box></geometry><material><ambient>0.7 0.6 0.6 1</ambient><diffuse>0.8 0.7 0.7 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>50 50 20</size></box></geometry></collision></link></model>
+    <model name="block_2_4"><static>true</static><pose>150 50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 25 0 0 0</pose><geometry><box><size>40 40 50</size></box></geometry><material><ambient>0.3 0.3 0.4 1</ambient><diffuse>0.4 0.4 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 25 0 0 0</pose><geometry><box><size>40 40 50</size></box></geometry></collision></link></model>
+    <model name="block_3_1"><static>true</static><pose>-150 -50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 14 0 0 0</pose><geometry><box><size>55 35 28</size></box></geometry><material><ambient>0.6 0.6 0.5 1</ambient><diffuse>0.7 0.7 0.6 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 14 0 0 0</pose><geometry><box><size>55 35 28</size></box></geometry></collision></link></model>
+    <model name="block_3_2"><static>true</static><pose>-50 -50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 22 0 0 0</pose><geometry><box><size>45 45 44</size></box></geometry><material><ambient>0.5 0.6 0.7 1</ambient><diffuse>0.6 0.7 0.8 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 22 0 0 0</pose><geometry><box><size>45 45 44</size></box></geometry></collision></link></model>
+    <model name="block_3_3"><static>true</static><pose>50 -50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 11 0 0 0</pose><geometry><box><size>60 50 22</size></box></geometry><material><ambient>0.6 0.5 0.5 1</ambient><diffuse>0.7 0.6 0.6 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 11 0 0 0</pose><geometry><box><size>60 50 22</size></box></geometry></collision></link></model>
+    <model name="block_3_4"><static>true</static><pose>150 -50 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 16 0 0 0</pose><geometry><box><size>40 55 32</size></box></geometry><material><ambient>0.7 0.7 0.6 1</ambient><diffuse>0.8 0.8 0.7 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 16 0 0 0</pose><geometry><box><size>40 55 32</size></box></geometry></collision></link></model>
+    <model name="block_4_1"><static>true</static><pose>-150 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 9 0 0 0</pose><geometry><box><size>50 50 18</size></box></geometry><material><ambient>0.5 0.6 0.5 1</ambient><diffuse>0.6 0.7 0.6 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 9 0 0 0</pose><geometry><box><size>50 50 18</size></box></geometry></collision></link></model>
+    <model name="block_4_2"><static>true</static><pose>-50 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry></collision></link></model>
+    <model name="block_4_3"><static>true</static><pose>50 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry><material><ambient>0.5 0.5 0.6 1</ambient><diffuse>0.6 0.6 0.7 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry></collision></link></model>
+    <model name="block_4_4"><static>true</static><pose>150 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry><material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry></collision></link></model>
 
-    <model name="block_1_3"><static>true</static><pose>50 150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 20 0 0 0</pose><geometry><box><size>40 50 40</size></box></geometry><material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision>
-      <collision name="c_bldg"><pose>0 0 20 0 0 0</pose><geometry><box><size>40 50 40</size></box></geometry></collision>
-    </link></model>
-
-    <!-- nosokomeio (seira 1, deksia) -->
-    <model name="hospital_block"><static>true</static><pose>150 150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 8 0 0 0</pose><geometry><box><size>50 50 16</size></box></geometry><material><ambient>0.9 0.9 0.95 1</ambient><diffuse>1.0 1.0 1.0 1</diffuse></material></visual>
-      <visual name="sign"><pose>0 26 12 0 0 0</pose><geometry><box><size>8 2 8</size></box></geometry><material><ambient>0.9 0.1 0.1 1</ambient><diffuse>1 0.15 0.15 1</diffuse><emissive>0.8 0.1 0.1 1</emissive></material></visual>
-      <visual name="goal_light"><pose>0 0 16.5 0 0 0</pose><geometry><cylinder><radius>3.0</radius><length>1.0</length></cylinder></geometry><material><ambient>0.1 0.8 0.1 1</ambient><diffuse>0.2 0.9 0.2 1</diffuse><emissive>0.2 0.8 0.2 1</emissive></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision>
-      <collision name="c_bldg"><pose>0 0 8 0 0 0</pose><geometry><box><size>50 50 16</size></box></geometry></collision>
-    </link></model>
-
-    <!-- seira 2 -->
-    <model name="block_2_1"><static>true</static><pose>-150 50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 12 0 0 0</pose><geometry><box><size>45 45 24</size></box></geometry><material><ambient>0.5 0.4 0.4 1</ambient><diffuse>0.6 0.5 0.5 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 12 0 0 0</pose><geometry><box><size>45 45 24</size></box></geometry></collision>
-    </link></model>
-    <model name="block_2_2"><static>true</static><pose>-50 50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 18 0 0 0</pose><geometry><box><size>30 60 36</size></box></geometry><material><ambient>0.4 0.6 0.5 1</ambient><diffuse>0.5 0.7 0.6 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 18 0 0 0</pose><geometry><box><size>30 60 36</size></box></geometry></collision>
-    </link></model>
-    <model name="block_2_3"><static>true</static><pose>50 50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>50 50 20</size></box></geometry><material><ambient>0.7 0.6 0.6 1</ambient><diffuse>0.8 0.7 0.7 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 10 0 0 0</pose><geometry><box><size>50 50 20</size></box></geometry></collision>
-    </link></model>
-    <model name="block_2_4"><static>true</static><pose>150 50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 25 0 0 0</pose><geometry><box><size>40 40 50</size></box></geometry><material><ambient>0.3 0.3 0.4 1</ambient><diffuse>0.4 0.4 0.5 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 25 0 0 0</pose><geometry><box><size>40 40 50</size></box></geometry></collision>
-    </link></model>
-
-    <!-- seira 3 -->
-    <model name="block_3_1"><static>true</static><pose>-150 -50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 14 0 0 0</pose><geometry><box><size>55 35 28</size></box></geometry><material><ambient>0.6 0.6 0.5 1</ambient><diffuse>0.7 0.7 0.6 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 14 0 0 0</pose><geometry><box><size>55 35 28</size></box></geometry></collision>
-    </link></model>
-    <model name="block_3_2"><static>true</static><pose>-50 -50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 22 0 0 0</pose><geometry><box><size>45 45 44</size></box></geometry><material><ambient>0.5 0.6 0.7 1</ambient><diffuse>0.6 0.7 0.8 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 22 0 0 0</pose><geometry><box><size>45 45 44</size></box></geometry></collision>
-    </link></model>
-    <model name="block_3_3"><static>true</static><pose>50 -50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 11 0 0 0</pose><geometry><box><size>60 50 22</size></box></geometry><material><ambient>0.6 0.5 0.5 1</ambient><diffuse>0.7 0.6 0.6 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 11 0 0 0</pose><geometry><box><size>60 50 22</size></box></geometry></collision>
-    </link></model>
-    <model name="block_3_4"><static>true</static><pose>150 -50 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 16 0 0 0</pose><geometry><box><size>40 55 32</size></box></geometry><material><ambient>0.7 0.7 0.6 1</ambient><diffuse>0.8 0.8 0.7 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 16 0 0 0</pose><geometry><box><size>40 55 32</size></box></geometry></collision>
-    </link></model>
-
-    <!-- seira 4 (katw) -->
-    <model name="block_4_1"><static>true</static><pose>-150 -150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 9 0 0 0</pose><geometry><box><size>50 50 18</size></box></geometry><material><ambient>0.5 0.6 0.5 1</ambient><diffuse>0.6 0.7 0.6 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 9 0 0 0</pose><geometry><box><size>50 50 18</size></box></geometry></collision>
-    </link></model>
-    <model name="block_4_2"><static>true</static><pose>-50 -150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry></collision>
-    </link></model>
-    <model name="block_4_3"><static>true</static><pose>50 -150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry><material><ambient>0.5 0.5 0.6 1</ambient><diffuse>0.6 0.6 0.7 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry></collision>
-    </link></model>
-    <model name="block_4_4"><static>true</static><pose>150 -150 0 0 0 0</pose><link name="l">
-      <visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual>
-      <visual name="bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry><material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual>
-      <collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry></collision>
-    </link></model>
-
-    <!-- asthenoforo (ekkinisi x:-200 y:-200) -->
     <include>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ambulance</uri>
-      <name>hero_ambulance</name>
-      <pose>-200 -200 0.5 0 0 1.5708</pose>
+      <name>obstacle_car_1</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <pose>-100 -200 0.0 0 0 1.5708</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_car_2</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <pose>0 -200 0.0 0 0 -0.785</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_car_3</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup</uri>
+      <pose>100 -200 0.0 0 0 1.5708</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_car_4</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <pose>200 -200 0.2 0 0 3.1415</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <name>hero_car</name>
+      <pose>-200 -200 0.5 0 0 0</pose>
       <static>false</static>
       
       <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin>
       
       <plugin filename="libgz-sim-odometry-publisher-system.so" name="gz::sim::systems::OdometryPublisher">
         <odom_frame>world</odom_frame>
-        <robot_base_frame>hero_ambulance</robot_base_frame>
-        <odom_topic>/model/hero_ambulance/odometry</odom_topic>
+        <robot_base_frame>hero_car</robot_base_frame>
+        <odom_topic>/model/hero_car/odometry</odom_topic>
         <dimensions>2</dimensions>
       </plugin>
     </include>
-
-
   </world>
 </sdf>

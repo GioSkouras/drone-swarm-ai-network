@@ -32,7 +32,7 @@ for result in results[0].boxes:
 
     # Package the data into the exact dictionary structure Giannis needs
     detection_data = {
-        "drone_id": "drone_giorgos", # You can change this later
+        "drone_id": "drone_giorgos",  # You can change this later
         "object": label,
         "location": [0.0, 0.0, 15.0], # Dummy GPS data for now
         "size": [width, height],

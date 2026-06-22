@@ -65,43 +65,42 @@
     <model name="block_4_2"><static>true</static><pose>-50 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry><material><ambient>0.6 0.5 0.4 1</ambient><diffuse>0.7 0.6 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 17 0 0 0</pose><geometry><box><size>35 60 34</size></box></geometry></collision></link></model>
     <model name="block_4_3"><static>true</static><pose>50 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry><material><ambient>0.5 0.5 0.6 1</ambient><diffuse>0.6 0.6 0.7 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 13 0 0 0</pose><geometry><box><size>55 45 26</size></box></geometry></collision></link></model>
     <model name="block_4_4"><static>true</static><pose>150 -150 0 0 0 0</pose><link name="l"><visual name="base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry><material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material></visual><visual name="bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry><material><ambient>0.4 0.4 0.4 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material></visual><collision name="c_base"><pose>0 0 0.1 0 0 0</pose><geometry><box><size>80 80 0.2</size></box></geometry></collision><collision name="c_bldg"><pose>0 0 21 0 0 0</pose><geometry><box><size>45 45 42</size></box></geometry></collision></link></model>
-
+  
     <include>
       <name>obstacle_car_1</name>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
-      <pose>-100 -200 0.0 0 0 1.5708</pose>
+      <pose>215 -200 0.0 0 0 -3.1415</pose>
       <static>true</static>
     </include>
 
     <include>
       <name>obstacle_car_2</name>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
-      <pose>0 -200 0.0 0 0 -0.785</pose>
+      <pose>200 215 0.0 0 0 -1.5708</pose>
       <static>true</static>
     </include>
 
     <include>
       <name>obstacle_car_3</name>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup</uri>
-      <pose>100 -200 0.0 0 0 1.5708</pose>
+      <pose>-215 200 0.0 0 0 0</pose>
       <static>true</static>
     </include>
 
     <include>
       <name>obstacle_car_4</name>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
-      <pose>200 -200 0.2 0 0 3.1415</pose>
+      <pose>-200 -215 0.2 0 0 1.5708</pose>
       <static>true</static>
     </include>
 
     <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
       <name>hero_car</name>
-      <pose>-200 -200 0.5 0 0 0</pose>
+      <pose>-240 -200 0.5 0 0 0</pose> 
       <static>false</static>
       
       <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin>
-      
       <plugin filename="libgz-sim-odometry-publisher-system.so" name="gz::sim::systems::OdometryPublisher">
         <odom_frame>world</odom_frame>
         <robot_base_frame>hero_car</robot_base_frame>

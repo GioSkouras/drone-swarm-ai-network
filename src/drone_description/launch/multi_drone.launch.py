@@ -24,7 +24,6 @@ def generate_launch_description():
         launch_arguments={'gz_args': ['-r ', world_path]}.items()
     )
 
-    # Robot State Publisher
     doc = xacro.process_file(default_urdf)
     robot_desc = doc.toprettyxml(indent='  ')
     
@@ -32,36 +31,31 @@ def generate_launch_description():
         package='robot_state_publisher',
         executable='robot_state_publisher',
         namespace='drone1',
-        output='screen',
         parameters=[{'robot_description': robot_desc, 'use_sim_time': True, 'frame_prefix': 'drone1/'}]
     )
     
-    # Spawn Drone 1
+    # 🟢 SPAWN DRONE (Ξεχωριστή Οντότητα, 5 μέτρα μπροστά από το αμάξι)
     spawn_drone1 = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-world', 'drone_world', '-name', 'drone1', '-file', urdf_path, '-x', '-200.0', '-y', '-200.0', '-z', '3.5'],
-        namespace='drone1',
-        output='screen'
+        arguments=['-world', 'drone_world', '-name', 'drone1', '-file', urdf_path, '-x', '-235.0', '-y', '-200.0', '-z', '5.0'],
+        namespace='drone1'
     )
 
-    # Bridges
     bridge = Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
             arguments=[
                 '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
-                
-                # Drone Bridges
-                '/model/drone1/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
                 '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
-                
-                # Car Bridge
+                '/model/drone1/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist', # Επαναφορά Drone Vel
                 '/model/hero_car/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
+                '/model/hero_car/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry'
             ],
             remappings=[
                 ('/model/drone1/cmd_vel', '/drone1/cmd_vel'),
                 ('/model/hero_car/cmd_vel', '/hero_car/cmd_vel'),
+                ('/model/hero_car/odometry', '/odom'),
             ],
             output='screen'
         )

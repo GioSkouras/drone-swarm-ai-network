@@ -85,6 +85,8 @@ def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
     model = YOLO('newway.pt') 
     
+    last_alert_time = 0.0 # 🟢 Κρατάει την ώρα του τελευταίου Alert
+    
     while rclpy.ok():
         frame_to_process = None
         current_dir = "UNKNOWN"
@@ -92,10 +94,11 @@ def yolo_worker(node, mqtt_client, category_map):
         with frame_lock:
             if latest_raw_frame is not None:
                 frame_to_process = latest_raw_frame.copy()
-            current_dir = latest_direction # <-- ΠΡΟΣΘΗΚΗ 6: Τραβάμε την πυξίδα με ασφάλεια
+            current_dir = latest_direction
         
         if frame_to_process is not None:
-            results = model.track(frame_to_process, conf=0.15, persist=True, tracker="bytetrack.yaml", verbose=False) 
+            # 🟢 ΑΛΛΑΓΗ 1: Ανεβάζουμε το tracking confidence στο 0.35 για να αγνοεί τον θόρυβο της ασφάλτου
+            results = model.track(frame_to_process, conf=0.35, persist=True, tracker="bytetrack.yaml", verbose=False) 
             current_boxes = []
 
             if results[0].boxes is not None:
@@ -108,28 +111,29 @@ def yolo_worker(node, mqtt_client, category_map):
                     final_label = category_map.get(raw_label, raw_label).capitalize()
                     current_boxes.append((x1, y1, x2, y2, final_label, conf))
                     
+                    # 🟢 ΑΛΛΑΓΗ 2: Υπολογισμός εμβαδού αποκλειστικά για φιλτράρισμα "φαντασμάτων"
                     box_width = x2 - x1
                     box_height = y2 - y1
-                    box_area = box_width * box_height
-                    screen_area = 640 * 480 
-                    area_percentage = (box_area / screen_area) * 100
+                    area_percentage = ((box_width * box_height) / (640 * 480)) * 100
                     
-                    if final_label in ["Car", "Truck", "Bus", "Pickup"] and area_percentage > 10.0 and conf > 0.45:
-                        
-                        # --- ΠΡΟΣΘΗΚΗ 7: Το καθαρό JSON που ζήτησες με το Direction ---
-                        detection_data = {
-                            "drone_id": "drone_1",
-                            "obstacle": final_label,
-                            "distance": "CLOSE",
-                            "direction": current_dir, # <-- Μπήκε η πυξίδα!
-                            "confidence": round(conf, 2)
-                        }
-                        
-                        payload = json.dumps(detection_data)
-                        node.get_logger().warn(f"🚦 Εμπόδιο στα {current_dir}! Στέλνω Alert: {payload}")
-                        mqtt_client.publish("swarm/alerts", payload)
-                        
-                        time.sleep(2.0)
+                    current_time = time.time()
+                    
+                    # 🟢 ΑΛΛΑΓΗ 3: Πρέπει να έχει >65% σιγουριά ΚΑΙ να πιάνει πάνω από 1.5% της οθόνης
+                    if final_label in ["Car", "Truck", "Bus"] and conf > 0.65 and area_percentage > 1.5:
+                        if current_time - last_alert_time > 5.0:
+                            detection_data = {
+                                "sender": "SKOURAS_YOLO",
+                                "status": "OBSTACLE_DETECTED",
+                                "obstacle": final_label,
+                                "direction": current_dir,
+                                "confidence": round(conf, 2)
+                            }
+                            
+                            payload = json.dumps(detection_data)
+                            node.get_logger().warn(f"🚦 ΣΚΟΥΡΑΣ: Είδα {final_label}! Στέλνω Alert.")
+                            mqtt_client.publish("swarm/alerts", payload)
+                            
+                            last_alert_time = current_time
             
             with frame_lock:
                 latest_detections = current_boxes 

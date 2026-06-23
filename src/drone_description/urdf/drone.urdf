@@ -94,7 +94,13 @@
 
   <gazebo>
     <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl">
-      </plugin>
+    </plugin>
+    <plugin filename="libgz-sim-odometry-publisher-system.so" name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>drone1</robot_base_frame>
+      <odom_topic>/model/drone1/odometry</odom_topic>
+      <dimensions>3</dimensions>
+    </plugin>
   </gazebo>
 
   <gazebo reference="base_link">

@@ -82,16 +82,40 @@
 
     <include>
       <name>obstacle_car_3</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Pickup</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
       <pose>-215 200 0.0 0 0 0</pose>
       <static>true</static>
     </include>
 
     <include>
       <name>obstacle_car_4</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
       <pose>-200 -215 0.2 0 0 1.5708</pose>
       <static>true</static>
+    </include>
+
+    <include>
+      <name>pedestrian_road_1</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+      <pose>50 -195 0.0 0 0 -1.5708</pose> <static>true</static>
+    </include>
+
+    <include>
+      <name>pedestrian_road_2</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+      <pose>195 50 0.0 0 0 0</pose> <static>true</static>
+    </include>
+
+    <include>
+      <name>pedestrian_road_3</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+      <pose>-50 195 0.0 0 0 1.5708</pose> <static>true</static>
+    </include>
+
+    <include>
+      <name>pedestrian_road_4</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
+      <pose>-195 -50 0.0 0 0 3.1415</pose> <static>true</static>
     </include>
 
     <include>

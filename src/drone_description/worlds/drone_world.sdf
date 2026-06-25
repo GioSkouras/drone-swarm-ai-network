@@ -95,6 +95,34 @@
     </include>
 
     <include>
+      <name>obstacle_right_1</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <pose>200 -215 0.0 0 0 1.5708</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_right_2</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <pose>215 200 0.0 0 0 3.1415</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_right_3</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback red</uri>
+      <pose>-200 215 0.0 0 0 -1.5708</pose>
+      <static>true</static>
+    </include>
+
+    <include>
+      <name>obstacle_right_4</name>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Hatchback blue</uri>
+      <pose>-215 -200 0.0 0 0 0</pose> 
+      <static>true</static>
+    </include>
+
+    <include>
       <name>pedestrian_road_1</name>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
       <pose>50 -195 0.0 0 0 -1.5708</pose> <static>true</static>
@@ -121,7 +149,7 @@
     <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
       <name>hero_car</name>
-      <pose>-240 -200 0.5 0 0 0</pose> 
+      <pose>-200 -200 0.5 0 0 0</pose> 
       <static>false</static>
       
       <plugin filename="libgz-sim-velocity-control-system.so" name="gz::sim::systems::VelocityControl"></plugin>

@@ -41,7 +41,7 @@ def generate_launch_description():
         arguments=['-world', 'drone_world',
                    '-name', 'drone1',
                    '-file', urdf_path,
-                   '-x', '-235.0',
+                   '-x', '-200.0',
                    '-y', '-200.0',
                    '-z', '5.0'],
         namespace='drone1'
@@ -57,6 +57,7 @@ def generate_launch_description():
             '/model/hero_car/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
             '/model/hero_car/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/model/drone1/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',  # 🆕 drone odometry
+            '/world/drone_world/set_pose@ros_gz_interfaces/srv/SetEntityPose',
         ],
         remappings=[
             ('/model/drone1/cmd_vel', '/drone1/cmd_vel'),

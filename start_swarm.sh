@@ -1,4 +1,5 @@
 #!/bin/zsh
+set -e
 
 echo "=========================================================="
 echo " Starting Autonomous Intersection Navigation (LLM Driven) "
@@ -17,6 +18,22 @@ colcon build
 # Load the local workspace overlay
 source install/setup.zsh
 
+MQTT_PID=""
+if pgrep -x mosquitto >/dev/null 2>&1; then
+    echo "\nMQTT broker already running."
+elif command -v mosquitto >/dev/null 2>&1; then
+    echo "\nStarting local MQTT broker..."
+    mosquitto -p 1883 >/tmp/drone_swarm_mosquitto.log 2>&1 &
+    MQTT_PID=$!
+    sleep 1
+    if ! kill -0 $MQTT_PID >/dev/null 2>&1; then
+        echo "⚠️  Mosquitto did not stay running. Check /tmp/drone_swarm_mosquitto.log"
+        MQTT_PID=""
+    fi
+else
+    echo "\n⚠️  mosquitto not found. Make sure an MQTT broker is running on 127.0.0.1:1883."
+fi
+
 echo "\nStarting Gazebo and the ROS 2 network..."
 
 # Launch Gazebo (Φορτώνει τον drone_world)
@@ -28,14 +45,22 @@ echo "Waiting for Gazebo to load the intersection world..."
 sleep 7
 
 # =================================================================
-# 1. LAUNCH PERCEPTION ("Ο Σκούρας" - YOLO)
+# 1. START DECISION MAKER ("Ο Κουβάς")
+# =================================================================
+echo "Starting the Decision Maker (Koubas)..."
+ros2 run drone_description decision_maker &
+DECISION_PID=$!
+sleep 1
+
+# =================================================================
+# 2. LAUNCH PERCEPTION ("Ο Σκούρας" - YOLO)
 # =================================================================
 echo "Launching YOLO Vision Dashboard (Skouras)..."
 gnome-terminal --title="YOLO Vision Dashboard" -- zsh -c "source /opt/ros/jazzy/setup.zsh; source ~/Documents/drone-swarm-ai-network/install/setup.zsh; ros2 run drone_description drone_perception; exec zsh"
 sleep 3
 
 # =================================================================
-# 2. START AUTOPILOT ("Ο Εκτελεστής")
+# 3. START AUTOPILOT ("Ο Εκτελεστής")
 # =================================================================
 echo "Starting the Autopilot (Ektelestis)..."
 ros2 run drone_description auto_pilot &
@@ -46,7 +71,7 @@ echo "🌐 Ready for the LLM (Kouvas) to connect via MQTT."
 echo "Press Ctrl+C to shut everything down safely."
 
 # Handle Ctrl+C: Κλείνει τα background PIDs
-trap "echo '\nShutting down all nodes...'; kill $LAUNCH_PID $AUTOPILOT_PID; pkill -f drone_perception; exit" SIGINT
+trap "echo '\nShutting down all nodes...'; kill $LAUNCH_PID $DECISION_PID $AUTOPILOT_PID 2>/dev/null || true; if [ -n \"$MQTT_PID\" ]; then kill $MQTT_PID 2>/dev/null || true; fi; pkill -f drone_perception 2>/dev/null || true; exit" SIGINT
 
 # Keep script running
 wait

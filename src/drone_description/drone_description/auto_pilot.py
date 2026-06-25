@@ -65,6 +65,12 @@ INTERSECTION_POINTS = [
     (-215.0, 200.0),
     (-200.0, -215.0),
 ]
+ROUTE_CORNER_POINTS = [
+    (200.0, -200.0),
+    (200.0, 200.0),
+    (-200.0, 200.0),
+    (-200.0, -200.0),
+]
 
 
 class AutoPilotNode(Node):
@@ -107,6 +113,8 @@ class AutoPilotNode(Node):
         self.target_route_index = 0
         self.target_yaw = 0.0
         self.pending_turn_direction = None
+        self.scan_corner_x = ROUTE_CORNER_POINTS[0][0]
+        self.scan_corner_y = ROUTE_CORNER_POINTS[0][1]
 
         self.stop_started_at = None
         self.scan_started_at = None
@@ -288,6 +296,7 @@ class AutoPilotNode(Node):
     def enter_stop_state(self):
         self.state = "STOP"
         self.stop_started_at = time.monotonic()
+        self.scan_corner_x, self.scan_corner_y = ROUTE_CORNER_POINTS[self.route_index]
         self.get_logger().warn("Intersection reached: STATE 1 STOP.")
 
     def enter_scan_state(self):
@@ -308,6 +317,7 @@ class AutoPilotNode(Node):
     def enter_turn_state(self, direction):
         self.target_route_index = DIRECTION_TO_ROUTE_INDEX[direction]
         self.target_yaw = self.route_yaw(self.target_route_index)
+        self.pending_turn_direction = None
         self.state = "TURN_RESYNC"
         self.get_logger().warn(f"STATE 4 TURN & RESYNC: turning {direction}.")
 
@@ -316,17 +326,16 @@ class AutoPilotNode(Node):
             self.get_logger().warn("set_pose service is not ready; skipping snap resync.")
             return
 
-        center_x, center_y = ROUTE_CENTER_POINTS[self.target_route_index]
         target_yaw = self.route_yaw(self.target_route_index)
 
         if self.route_direction(self.target_route_index) in ("EAST", "WEST"):
             snap_x = self.car_x
-            snap_y = center_y
+            snap_y = self.scan_corner_y
         else:
-            snap_x = center_x
+            snap_x = self.scan_corner_x
             snap_y = self.car_y
 
-        self.call_set_pose("hero_car", snap_x, snap_y, 0.0, target_yaw)
+        self.call_set_pose("hero_car", snap_x, snap_y, 0.5, target_yaw)
         self.call_set_pose("drone1", snap_x, snap_y, max(self.drone_z, 5.0), target_yaw)
         self.get_logger().info("Gazebo set_pose resync requested for car and drone.")
 
@@ -358,7 +367,34 @@ class AutoPilotNode(Node):
             if message is None:
                 return
 
-            if message.get("action") != "TURN":
+            action = message.get("action")
+            if action == "HOLD" and self.state in ("360_SCAN", "WAIT_DECISION"):
+                self.get_logger().warn(
+                    "Decision HOLD received at intersection %s: %s | blocked=%s "
+                    "blocked_counts=%s seen_counts=%s"
+                    % (
+                        message.get("intersection"),
+                        message.get("reason"),
+                        message.get("blocked"),
+                        message.get("blocked_counts"),
+                        message.get("seen_counts"),
+                    )
+                )
+                self.enter_scan_state()
+                continue
+
+            if action != "TURN":
+                continue
+
+            decision_intersection = message.get("intersection")
+            if (
+                decision_intersection is not None
+                and decision_intersection != self.route_index
+            ):
+                self.get_logger().warn(
+                    f"Ignoring stale decision for intersection {decision_intersection}; "
+                    f"currently at {self.route_index}."
+                )
                 continue
 
             direction = message.get("direction")
@@ -368,7 +404,21 @@ class AutoPilotNode(Node):
 
             if self.state in ("360_SCAN", "WAIT_DECISION"):
                 self.pending_turn_direction = direction
-                self.get_logger().info(f"Decision received from Koubas: TURN {direction}.")
+                self.get_logger().info(
+                    "Decision received from Koubas: TURN %s | clear=%s "
+                    "sensor_clear=%s valid_roads=%s blocked=%s "
+                    "blocked_counts=%s seen_counts=%s ignored=%s"
+                    % (
+                        direction,
+                        message.get("clear"),
+                        message.get("sensor_clear"),
+                        message.get("valid_roads"),
+                        message.get("blocked"),
+                        message.get("blocked_counts"),
+                        message.get("seen_counts"),
+                        message.get("ignored"),
+                    )
+                )
 
     def control_loop(self):
         car_twist = Twist()

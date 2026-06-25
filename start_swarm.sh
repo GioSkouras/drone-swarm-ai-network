@@ -1,6 +1,40 @@
 #!/bin/zsh
 set -e
 
+LAUNCH_PID=""
+DECISION_PID=""
+AUTOPILOT_PID=""
+MQTT_PID=""
+CLEANED_UP=0
+
+cleanup() {
+    if [ "$CLEANED_UP" = "1" ]; then
+        return
+    fi
+    CLEANED_UP=1
+
+    echo "\nShutting down all nodes..."
+    for pid in "$AUTOPILOT_PID" "$DECISION_PID" "$LAUNCH_PID"; do
+        if [ -n "$pid" ]; then
+            kill "$pid" 2>/dev/null || true
+        fi
+    done
+
+    pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
+    pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
+    pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
+    pkill -f "/drone_description/auto_pilot" 2>/dev/null || true
+    pkill -f "/drone_description/decision_maker" 2>/dev/null || true
+    pkill -f "/drone_description/drone_perception" 2>/dev/null || true
+    pkill -f "ros2 launch drone_description multi_drone.launch.py" 2>/dev/null || true
+
+    if [ -n "$MQTT_PID" ]; then
+        kill "$MQTT_PID" 2>/dev/null || true
+    fi
+}
+
+trap cleanup INT TERM EXIT
+
 echo "=========================================================="
 echo " Starting Autonomous Intersection Navigation (LLM Driven) "
 echo "=========================================================="
@@ -11,6 +45,14 @@ cd ~/Documents/drone-swarm-ai-network || exit
 # Load ROS 2 environment
 source /opt/ros/jazzy/setup.zsh
 
+echo "\nCleaning up stale local nodes..."
+pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
+pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
+pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
+pkill -f "/drone_description/auto_pilot" 2>/dev/null || true
+pkill -f "/drone_description/decision_maker" 2>/dev/null || true
+pkill -f "/drone_description/drone_perception" 2>/dev/null || true
+
 # Build the workspace
 echo "\nBuilding the workspace..."
 colcon build
@@ -18,7 +60,6 @@ colcon build
 # Load the local workspace overlay
 source install/setup.zsh
 
-MQTT_PID=""
 if pgrep -x mosquitto >/dev/null 2>&1; then
     echo "\nMQTT broker already running."
 elif command -v mosquitto >/dev/null 2>&1; then
@@ -69,9 +110,6 @@ AUTOPILOT_PID=$!
 echo "\n✅ All local systems are running smoothly!"
 echo "🌐 Ready for the LLM (Kouvas) to connect via MQTT."
 echo "Press Ctrl+C to shut everything down safely."
-
-# Handle Ctrl+C: Κλείνει τα background PIDs
-trap "echo '\nShutting down all nodes...'; kill $LAUNCH_PID $DECISION_PID $AUTOPILOT_PID 2>/dev/null || true; if [ -n \"$MQTT_PID\" ]; then kill $MQTT_PID 2>/dev/null || true; fi; pkill -f drone_perception 2>/dev/null || true; exit" SIGINT
 
 # Keep script running
 wait

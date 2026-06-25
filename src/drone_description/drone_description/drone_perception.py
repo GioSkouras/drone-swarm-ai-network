@@ -83,9 +83,9 @@ def is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
     box_height = max(0, y2 - y1)
     box_area_ratio = (box_width * box_height) / float(frame_width * frame_height)
 
-    centered_x = 0.25 * frame_width <= box_center_x <= 0.75 * frame_width
-    lower_frame = box_center_y >= 0.55 * frame_height or y2 >= 0.70 * frame_height
-    large_near_bottom = box_area_ratio >= 0.03 and y2 >= 0.62 * frame_height
+    centered_x = 0.30 * frame_width <= box_center_x <= 0.70 * frame_width
+    lower_frame = box_center_y >= 0.78 * frame_height or y2 >= 0.90 * frame_height
+    large_near_bottom = box_area_ratio >= 0.08 and y2 >= 0.82 * frame_height
 
     return centered_x and lower_frame and large_near_bottom
 

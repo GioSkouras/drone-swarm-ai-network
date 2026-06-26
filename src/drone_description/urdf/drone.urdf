@@ -88,7 +88,7 @@
       <always_on>1</always_on>
       <update_rate>30</update_rate>
       <visualize>true</visualize>
-      <topic>/camera/image_raw</topic>
+      <topic>/drone1/camera/image_raw</topic>
     </sensor>
   </gazebo>
 

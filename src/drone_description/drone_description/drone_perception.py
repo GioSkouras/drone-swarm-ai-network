@@ -1,6 +1,9 @@
 import math
+import os
 import threading
 import time
+
+os.environ.setdefault("QT_QPA_FONTDIR", "/usr/share/fonts/truetype/dejavu")
 
 import cv2
 import rclpy
@@ -14,9 +17,33 @@ from ultralytics import YOLO
 from drone_description.mqtt_handler import DRONE_TO_LLM, MyMQTTClient
 
 CONFIDENCE_THRESHOLD = 0.60
+YOLO_CANDIDATE_CONFIDENCE = 0.25
 MIN_BOX_AREA_PERCENT = 1.5
+PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
 ACCEPTED_OBSTACLES = {"Car", "Truck", "Bus", "Person"}
+CATEGORY_MAP = {
+    "person": "Person",
+    "persons": "Person",
+    "pedestrian": "Person",
+    "pedestrians": "Person",
+    "standing person": "Person",
+    "human": "Person",
+    "humans": "Person",
+    "man": "Person",
+    "woman": "Person",
+    "people": "Person",
+    "car": "Car",
+    "vehicle": "Car",
+    "van": "Car",
+    "truck": "Truck",
+    "bus": "Bus",
+    "tricycle": "Motorcycle",
+    "motor": "Motorcycle",
+    "motorcycle": "Motorcycle",
+    "bicycle": "Bicycle",
+    "awning-tricycle": "Tricycle",
+}
 
 latest_raw_frame = None
 latest_detections = []
@@ -91,8 +118,15 @@ def is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
 
 
 def normalize_label(raw_label, category_map):
-    mapped = category_map.get(raw_label, raw_label)
-    return mapped[:1].upper() + mapped[1:]
+    cleaned_label = str(raw_label).strip().lower().replace("_", " ").replace("-", " ")
+    mapped = category_map.get(cleaned_label, cleaned_label.title().replace(" ", ""))
+    return mapped
+
+
+def min_area_percent_for_label(label):
+    if label == "Person":
+        return PERSON_MIN_BOX_AREA_PERCENT
+    return MIN_BOX_AREA_PERCENT
 
 
 def build_report(direction, detections):
@@ -122,6 +156,7 @@ def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
 
     model = YOLO("newway.pt")
+    node.get_logger().info(f"YOLO class map: {model.names}")
     last_report_time = 0.0
 
     while rclpy.ok():
@@ -136,7 +171,7 @@ def yolo_worker(node, mqtt_client, category_map):
         frame_height, frame_width = frame_to_process.shape[:2]
         results = model.track(
             frame_to_process,
-            conf=CONFIDENCE_THRESHOLD,
+            conf=YOLO_CANDIDATE_CONFIDENCE,
             persist=True,
             tracker="bytetrack.yaml",
             verbose=False,
@@ -162,7 +197,7 @@ def yolo_worker(node, mqtt_client, category_map):
                     continue
                 if confidence <= CONFIDENCE_THRESHOLD:
                     continue
-                if area_percent <= MIN_BOX_AREA_PERCENT:
+                if area_percent <= min_area_percent_for_label(label):
                     continue
                 if is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
                     continue
@@ -193,29 +228,16 @@ def main(args=None):
     ros_thread = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
     ros_thread.start()
 
-    mqtt_client = MyMQTTClient(client_id="Drone1_Perception")
+    mqtt_client = MyMQTTClient()
     try:
         mqtt_client.connect_as_publisher()
         node.get_logger().info(f"MQTT publisher connected on {DRONE_TO_LLM}.")
     except Exception as exc:
         node.get_logger().error(f"MQTT connection failed: {exc}")
 
-    category_map = {
-        "pedestrian": "Person",
-        "people": "Person",
-        "car": "Car",
-        "van": "Car",
-        "truck": "Truck",
-        "bus": "Bus",
-        "tricycle": "Motorcycle",
-        "motor": "Motorcycle",
-        "bicycle": "Bicycle",
-        "awning-tricycle": "Tricycle",
-    }
-
     yolo_thread = threading.Thread(
         target=yolo_worker,
-        args=(node, mqtt_client, category_map),
+        args=(node, mqtt_client, CATEGORY_MAP),
         daemon=True,
     )
     yolo_thread.start()

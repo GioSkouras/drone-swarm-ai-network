@@ -4,6 +4,8 @@ set -e
 LAUNCH_PID=""
 DECISION_PID=""
 AUTOPILOT_PID=""
+DRONE2_VANGUARD_PID=""
+DRONE2_PERCEPTION_PID=""
 MQTT_PID=""
 CLEANED_UP=0
 
@@ -14,7 +16,7 @@ cleanup() {
     CLEANED_UP=1
 
     echo "\nShutting down all nodes..."
-    for pid in "$AUTOPILOT_PID" "$DECISION_PID" "$LAUNCH_PID"; do
+    for pid in "$DRONE2_PERCEPTION_PID" "$DRONE2_VANGUARD_PID" "$AUTOPILOT_PID" "$DECISION_PID" "$LAUNCH_PID"; do
         if [ -n "$pid" ]; then
             kill "$pid" 2>/dev/null || true
         fi
@@ -23,9 +25,13 @@ cleanup() {
     pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
     pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
     pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
+    pkill -f "ros2 run drone_description drone2_perception" 2>/dev/null || true
+    pkill -f "ros2 run drone_description drone2_vanguard" 2>/dev/null || true
     pkill -f "/drone_description/auto_pilot" 2>/dev/null || true
     pkill -f "/drone_description/decision_maker" 2>/dev/null || true
     pkill -f "/drone_description/drone_perception" 2>/dev/null || true
+    pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
+    pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
     pkill -f "ros2 launch drone_description multi_drone.launch.py" 2>/dev/null || true
 
     if [ -n "$MQTT_PID" ]; then
@@ -44,14 +50,19 @@ cd ~/Documents/drone-swarm-ai-network || exit
 
 # Load ROS 2 environment
 source /opt/ros/jazzy/setup.zsh
+export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
 
 echo "\nCleaning up stale local nodes..."
 pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
 pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
 pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
+pkill -f "ros2 run drone_description drone2_perception" 2>/dev/null || true
+pkill -f "ros2 run drone_description drone2_vanguard" 2>/dev/null || true
 pkill -f "/drone_description/auto_pilot" 2>/dev/null || true
 pkill -f "/drone_description/decision_maker" 2>/dev/null || true
 pkill -f "/drone_description/drone_perception" 2>/dev/null || true
+pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
+pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
 
 # Build the workspace
 echo "\nBuilding the workspace..."
@@ -97,7 +108,7 @@ sleep 1
 # 2. LAUNCH PERCEPTION ("Ο Σκούρας" - YOLO)
 # =================================================================
 echo "Launching YOLO Vision Dashboard (Skouras)..."
-gnome-terminal --title="YOLO Vision Dashboard" -- zsh -c "source /opt/ros/jazzy/setup.zsh; source ~/Documents/drone-swarm-ai-network/install/setup.zsh; ros2 run drone_description drone_perception; exec zsh"
+gnome-terminal --title="YOLO Vision Dashboard" -- zsh -c "source /opt/ros/jazzy/setup.zsh; source ~/Documents/drone-swarm-ai-network/install/setup.zsh; export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu; ros2 run drone_description drone_perception; exec zsh"
 sleep 3
 
 # =================================================================
@@ -106,6 +117,17 @@ sleep 3
 echo "Starting the Autopilot (Ektelestis)..."
 ros2 run drone_description auto_pilot &
 AUTOPILOT_PID=$!
+
+# =================================================================
+# 4. START VANGUARD DRONE ("Scout")
+# =================================================================
+echo "Starting Drone2 Vanguard controller..."
+ros2 run drone_description drone2_vanguard &
+DRONE2_VANGUARD_PID=$!
+
+echo "Starting Drone2 Vanguard YOLO publisher..."
+ros2 run drone_description drone2_perception &
+DRONE2_PERCEPTION_PID=$!
 
 echo "\n✅ All local systems are running smoothly!"
 echo "🌐 Ready for the LLM (Kouvas) to connect via MQTT."

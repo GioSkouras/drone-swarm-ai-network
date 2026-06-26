@@ -22,13 +22,13 @@ INITIAL_TRAVEL_DIRECTION = "EAST"
 MIN_SCAN_SECONDS = 6.0
 MAX_SCAN_SECONDS = 10.5
 DECISION_COOLDOWN_SECONDS = 7.0
-MIN_BLOCKED_REPORTS = 2
+MIN_BLOCKED_REPORTS = 1
 MIN_CLEAR_REPORTS = 2
 
 
 class DecisionMaker:
     def __init__(self):
-        self.mqtt_client = MyMQTTClient(client_id="Decision_Maker")
+        self.mqtt_client = MyMQTTClient()
         self.current_travel_direction = INITIAL_TRAVEL_DIRECTION
         self.current_intersection = 0
         self.scan_started_at = None

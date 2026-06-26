@@ -122,7 +122,7 @@ class AutoPilotNode(Node):
         self.scan_last_yaw = 0.0
         self.scan_accumulated_yaw = 0.0
         self.last_odom_wait_log_ns = 0
-        self.mqtt_client = MyMQTTClient(client_id="AutoPilot_Execution")
+        self.mqtt_client = MyMQTTClient()
         self.mqtt_client.connect_and_subscribe(LLM_TO_SIMUL)
 
         self.timer = self.create_timer(0.1, self.control_loop)

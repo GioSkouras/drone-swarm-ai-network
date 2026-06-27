@@ -23,28 +23,18 @@ PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
 ACCEPTED_OBSTACLES = {"Car", "Truck", "Bus", "Person"}
 
-# ta onomata apo to model den einai panta idia, ta mazevoume edw
+# generalize the classes 
 CATEGORY_MAP = {
-    "person": "Person",
-    "persons": "Person",
-    "pedestrian": "Person",
-    "pedestrians": "Person",
-    "standing person": "Person",
-    "human": "Person",
-    "humans": "Person",
-    "man": "Person",
-    "woman": "Person",
-    "people": "Person",
+    "pedestrian": "Person", 
+    "people": "Person", 
     "car": "Car",
-    "vehicle": "Car",
     "van": "Car",
     "truck": "Truck",
     "bus": "Bus",
     "tricycle": "Motorcycle",
     "motor": "Motorcycle",
-    "motorcycle": "Motorcycle",
     "bicycle": "Bicycle",
-    "awning-tricycle": "Tricycle",
+    "awning-tricycle": "Tricycle"
 }
 
 latest_raw_frame = None

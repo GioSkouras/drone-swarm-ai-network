@@ -82,7 +82,7 @@ def generate_launch_description():
             '/model/drone2/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
             '/model/hero_car/cmd_vel@geometry_msgs/msg/Twist@gz.msgs.Twist',
             '/model/hero_car/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
-            '/model/drone1/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',  # 🆕 drone odometry
+            '/model/drone1/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/model/drone2/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
             '/world/drone_world/set_pose@ros_gz_interfaces/srv/SetEntityPose',
         ],
@@ -92,7 +92,7 @@ def generate_launch_description():
             ('/model/drone2/cmd_vel', '/drone2/cmd_vel'),
             ('/model/hero_car/cmd_vel', '/hero_car/cmd_vel'),
             ('/model/hero_car/odometry', '/odom'),
-            ('/model/drone1/odometry', '/drone1/odom'),                  # 🆕 remap
+            ('/model/drone1/odometry', '/drone1/odom'),
             ('/model/drone2/odometry', '/drone2/odom'),
         ],
         output='screen'

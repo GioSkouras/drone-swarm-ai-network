@@ -83,6 +83,7 @@ class Drone2VanguardNode(Node):
             self.cmd_pub.publish(cmd)
             return
 
+        # scout mprosta apo to amaksi, idia poreia me offset
         target_x = self.car_x + VANGUARD_OFFSET_METERS * math.cos(self.car_yaw)
         target_y = self.car_y + VANGUARD_OFFSET_METERS * math.sin(self.car_yaw)
         self.log_heartbeat_if_needed(target_x, target_y)

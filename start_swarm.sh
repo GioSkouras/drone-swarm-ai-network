@@ -45,10 +45,10 @@ echo "=========================================================="
 echo " Starting Autonomous Intersection Navigation (LLM Driven) "
 echo "=========================================================="
 
-# Navigate to the workspace directory
+# pame sto workspace
 cd ~/Documents/drone-swarm-ai-network || exit
 
-# Load ROS 2 environment
+# ros kai fonts gia opencv
 source /opt/ros/jazzy/setup.zsh
 export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
 
@@ -64,11 +64,9 @@ pkill -f "/drone_description/drone_perception" 2>/dev/null || true
 pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
 pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
 
-# Build the workspace
 echo "\nBuilding the workspace..."
 colcon build
 
-# Load the local workspace overlay
 source install/setup.zsh
 
 if pgrep -x mosquitto >/dev/null 2>&1; then
@@ -88,39 +86,30 @@ fi
 
 echo "\nStarting Gazebo and the ROS 2 network..."
 
-# Launch Gazebo (Φορτώνει τον drone_world)
+# gazebo me ton kosmo mas
 ros2 launch drone_description multi_drone.launch.py &
 LAUNCH_PID=$!
 
-# Give Gazebo time to initialize properly
 echo "Waiting for Gazebo to load the intersection world..."
 sleep 7
 
-# =================================================================
-# 1. START DECISION MAKER ("Ο Κουβάς")
-# =================================================================
+# koubas: pairnei detections kai vgazei turn
 echo "Starting the Decision Maker (Koubas)..."
 ros2 run drone_description decision_maker &
 DECISION_PID=$!
 sleep 1
 
-# =================================================================
-# 2. LAUNCH PERCEPTION ("Ο Σκούρας" - YOLO)
-# =================================================================
+# skouras: kamera kai yolo gia drone1
 echo "Launching YOLO Vision Dashboard (Skouras)..."
 gnome-terminal --title="YOLO Vision Dashboard" -- zsh -c "source /opt/ros/jazzy/setup.zsh; source ~/Documents/drone-swarm-ai-network/install/setup.zsh; export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu; ros2 run drone_description drone_perception; exec zsh"
 sleep 3
 
-# =================================================================
-# 3. START AUTOPILOT ("Ο Εκτελεστής")
-# =================================================================
+# vaios: kinisi kai resync
 echo "Starting the Autopilot (Ektelestis)..."
 ros2 run drone_description auto_pilot &
 AUTOPILOT_PID=$!
 
-# =================================================================
-# 4. START VANGUARD DRONE ("Scout")
-# =================================================================
+# drone2 paei mprosta gia early warning
 echo "Starting Drone2 Vanguard controller..."
 ros2 run drone_description drone2_vanguard &
 DRONE2_VANGUARD_PID=$!
@@ -133,5 +122,4 @@ echo "\n✅ All local systems are running smoothly!"
 echo "🌐 Ready for the LLM (Kouvas) to connect via MQTT."
 echo "Press Ctrl+C to shut everything down safely."
 
-# Keep script running
 wait

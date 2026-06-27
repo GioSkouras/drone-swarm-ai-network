@@ -286,6 +286,7 @@ class AutoPilotNode(Node):
         cmd.linear.x = 0.0
         cmd.linear.y = 0.0
         cmd.linear.z = 0.0
+        # mono spin, katholou drift sto scan
         cmd.angular.z = SCAN_ANGULAR_SPEED
         return cmd
 
@@ -328,6 +329,7 @@ class AutoPilotNode(Node):
 
         target_yaw = self.route_yaw(self.target_route_index)
 
+        # meta th strofh to fernei sto kentro ths kainourias lanas
         if self.route_direction(self.target_route_index) in ("EAST", "WEST"):
             snap_x = self.car_x
             snap_y = self.scan_corner_y

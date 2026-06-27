@@ -195,30 +195,6 @@
     </include>
 
     <include>
-      <name>pedestrian_road_1</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
-      <pose>50 -180 0.0 0 0 -1.5708</pose> <static>true</static>
-    </include>
-
-    <include>
-      <name>pedestrian_road_2</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
-      <pose>180 50 0.0 0 0 0</pose> <static>true</static>
-    </include>
-
-    <include>
-      <name>pedestrian_road_3</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
-      <pose>-50 180 0.0 0 0 1.5708</pose> <static>true</static>
-    </include>
-
-    <include>
-      <name>pedestrian_road_4</name>
-      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Standing person</uri>
-      <pose>-180 -50 0.0 0 0 3.1415</pose> <static>true</static>
-    </include>
-
-    <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/SUV</uri>
       <name>hero_car</name>
       <pose>-200 -200 0.5 0 0 0</pose> 

@@ -13,6 +13,7 @@ class MyMQTTClient:
         self.broker = broker_host
         self.port = port
         self.client = mqtt.Client()
+        # queue gia na mhn xanontai minimata an erthoun grhgora
         self.msg_queue = queue.Queue()
 
     def connect_and_subscribe(self, topic):

@@ -22,6 +22,8 @@ MIN_BOX_AREA_PERCENT = 1.5
 PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
 ACCEPTED_OBSTACLES = {"Car", "Truck", "Bus", "Person"}
+
+# ta onomata apo to model den einai panta idia, ta mazevoume edw
 CATEGORY_MAP = {
     "person": "Person",
     "persons": "Person",
@@ -114,6 +116,7 @@ def is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
     lower_frame = box_center_y >= 0.78 * frame_height or y2 >= 0.90 * frame_height
     large_near_bottom = box_area_ratio >= 0.08 and y2 >= 0.82 * frame_height
 
+    # kratame eksw to diko mas autokinito apo to camera feed
     return centered_x and lower_frame and large_near_bottom
 
 
@@ -193,6 +196,7 @@ def yolo_worker(node, mqtt_client, category_map):
                     (box_width * box_height) / float(frame_width * frame_height)
                 ) * 100.0
 
+                # teliko filtro prin paei sto mqtt
                 if label not in ACCEPTED_OBSTACLES:
                     continue
                 if confidence <= CONFIDENCE_THRESHOLD:

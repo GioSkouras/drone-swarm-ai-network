@@ -39,6 +39,7 @@ class DecisionMaker:
         self.blocked_counts = {direction: 0 for direction in DIRECTIONS}
 
     def start(self):
+        # edw akouei mono apo ta drone, kai meta stelnei entoli sto sim
         self.mqtt_client.connect_and_subscribe(DRONE_TO_LLM)
         print("[Decision] Koubas online: Perception -> Decision -> Execution.")
 
@@ -130,6 +131,7 @@ class DecisionMaker:
             direction for direction in DIRECTIONS
             if direction != came_from
         ]
+        # oxi u-turn sto dromo apo opou hrthe to amaksi
         valid_options = [
             direction for direction in valid_roads
             if (

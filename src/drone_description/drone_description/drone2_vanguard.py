@@ -17,9 +17,9 @@ class Drone2VanguardNode(Node):
     def __init__(self):
         super().__init__("drone2_vanguard_node")
 
-        self.cmd_pub = self.create_publisher(Twist, "/drone2/cmd_vel", 10)
-        self.create_subscription(Odometry, "/odom", self.car_odom_callback, 10)
-        self.create_subscription(Odometry, "/drone2/odom", self.drone_odom_callback, 10)
+        self.cmd_pub = self.create_publisher(Twist,"/drone2/cmd_vel", 10)
+        self.create_subscription(Odometry,"/odom",self.car_odom_callback, 10)
+        self.create_subscription(Odometry,"/drone2/odom",self.drone_odom_callback, 10)
 
         self.car_x = 0.0
         self.car_y = 0.0
@@ -28,7 +28,7 @@ class Drone2VanguardNode(Node):
 
         self.drone_x = 0.0
         self.drone_y = 0.0
-        self.drone_yaw = 0.0
+        self.drone_yaw= 0.0
         self.drone_ready = False
         self.last_wait_log_ns = 0
         self.last_heartbeat_ns = 0
@@ -36,19 +36,19 @@ class Drone2VanguardNode(Node):
         self.timer = self.create_timer(0.1, self.control_loop)
         self.get_logger().info("Drone2 Vanguard online: scouting 15m ahead.")
 
-    def car_odom_callback(self, msg):
+    def car_odom_callback(self,msg):
         self.car_x = msg.pose.pose.position.x
         self.car_y = msg.pose.pose.position.y
         self.car_yaw = self.quaternion_to_yaw(msg.pose.pose.orientation)
         self.car_ready = True
 
-    def drone_odom_callback(self, msg):
+    def drone_odom_callback(self,msg):
         self.drone_x = msg.pose.pose.position.x
         self.drone_y = msg.pose.pose.position.y
         self.drone_yaw = self.quaternion_to_yaw(msg.pose.pose.orientation)
         self.drone_ready = True
 
-    def quaternion_to_yaw(self, q):
+    def quaternion_to_yaw(self,q):
         siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
         cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
         return math.atan2(siny_cosp, cosy_cosp)
@@ -65,7 +65,7 @@ class Drone2VanguardNode(Node):
 
     def log_wait_if_needed(self):
         now_ns = self.get_clock().now().nanoseconds
-        if now_ns - self.last_wait_log_ns < 2_000_000_000:
+        if now_ns - self.last_wait_log_ns < 2_000_000_000:#2 secs
             return
 
         missing = []
@@ -83,7 +83,7 @@ class Drone2VanguardNode(Node):
             self.cmd_pub.publish(cmd)
             return
 
-        # scout mprosta apo to amaksi, idia poreia me offset
+        #scout mprosta apo to amaksi,idia poreia me offset
         target_x = self.car_x + VANGUARD_OFFSET_METERS * math.cos(self.car_yaw)
         target_y = self.car_y + VANGUARD_OFFSET_METERS * math.sin(self.car_yaw)
         self.log_heartbeat_if_needed(target_x, target_y)
@@ -109,7 +109,7 @@ class Drone2VanguardNode(Node):
 
     def log_heartbeat_if_needed(self, target_x, target_y):
         now_ns = self.get_clock().now().nanoseconds
-        if now_ns - self.last_heartbeat_ns < 20_000_000_000:
+        if now_ns - self.last_heartbeat_ns < 20_000_000_000:#20 secs
             return
 
         distance = math.hypot(target_x - self.drone_x, target_y - self.drone_y)

@@ -39,7 +39,7 @@ class DecisionMaker:
         self.blocked_counts = {direction: 0 for direction in DIRECTIONS}
 
     def start(self):
-        # edw akouei mono apo ta drone, kai meta stelnei entoli sto sim
+        #edw akouei mono apo ta drone,kai meta stelnei entoli sto sim
         self.mqtt_client.connect_and_subscribe(DRONE_TO_LLM)
         print("[Decision] Koubas online.")
 
@@ -131,7 +131,7 @@ class DecisionMaker:
             direction for direction in DIRECTIONS
             if direction != came_from
         ]
-        # oxi u-turn sto dromo apo opou hrthe to amaksi
+        #oxi u-turn sto dromo apo opou hrthe to amaksi
         valid_options = [
             direction for direction in valid_roads
             if (
@@ -175,7 +175,7 @@ class DecisionMaker:
             "intersection": self.current_intersection,
             "timestamp": time.time(),
         }
-        self.mqtt_client.send_data(LLM_TO_SIMUL, payload)
+        self.mqtt_client.send_data(LLM_TO_SIMUL,payload)
         print(f"[Decision] Sent -> {LLM_TO_SIMUL}: {payload}")
 
         self.current_travel_direction = chosen_direction

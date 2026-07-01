@@ -21,7 +21,7 @@ YOLO_CANDIDATE_CONFIDENCE = 0.25
 MIN_BOX_AREA_PERCENT = 1.5
 PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
-ACCEPTED_OBSTACLES = {"Car", "Truck", "Bus", "Person"}
+ACCEPTED_OBSTACLES = {"Car","Truck","Bus","Person"}
 
 # map classes se pio genika labels
 CATEGORY_MAP = {

@@ -20,16 +20,16 @@ class MyMQTTClient:
         def on_connect(client, userdata, flags, rc):
             if rc == 0:
                 client.subscribe(topic)
-                print(f"[MQTT] Connected and subscribed to: {topic}", flush=True)
+                print(f"[MQTT] Connected on {topic}", flush=True)
             else:
-                print(f"[MQTT] Connection failed with code: {rc}", flush=True)
+                print(f"[MQTT] Connect failed code={rc}", flush=True)
 
         def on_message(client, userdata, msg):
             try:
                 payload = json.loads(msg.payload.decode())
                 self.msg_queue.put(payload)
             except json.JSONDecodeError as exc:
-                print(f"[MQTT] Ignored invalid JSON on {msg.topic}: {exc}", flush=True)
+                print(f"[MQTT] Bad JSON on {msg.topic}: {exc}", flush=True)
 
         self.client.on_connect = on_connect
         self.client.on_message = on_message
@@ -39,9 +39,9 @@ class MyMQTTClient:
     def connect_as_publisher(self):
         def on_connect(client, userdata, flags, rc):
             if rc == 0:
-                print("[MQTT] Connected as publisher", flush=True)
+                print("[MQTT] Publisher connected", flush=True)
             else:
-                print(f"[MQTT] Connection failed with code: {rc}", flush=True)
+                print(f"[MQTT] Connect failed code={rc}", flush=True)
 
         self.client.on_connect = on_connect
         self.client.connect(self.broker, self.port, 60)

@@ -41,14 +41,14 @@ class DecisionMaker:
     def start(self):
         # edw akouei mono apo ta drone, kai meta stelnei entoli sto sim
         self.mqtt_client.connect_and_subscribe(DRONE_TO_LLM)
-        print("[Decision] Koubas online: Perception -> Decision -> Execution.")
+        print("[Decision] Koubas online.")
 
         try:
             while True:
                 self.process_next_message()
                 time.sleep(0.02)
         except KeyboardInterrupt:
-            print("[Decision] Shutting down.")
+            print("[Decision] Stop.")
         finally:
             self.mqtt_client.disconnect()
 
@@ -104,10 +104,10 @@ class DecisionMaker:
         if now - self.last_decision_at < DECISION_COOLDOWN_SECONDS:
             return
 
-        enough_rotation_to_be_a_scan = len(self.seen_directions) >= 3
-        if enough_rotation_to_be_a_scan and now - self.scan_started_at >= MAX_SCAN_SECONDS:
+        enough_scan = len(self.seen_directions) >= 3
+        if enough_scan and now - self.scan_started_at >= MAX_SCAN_SECONDS:
             self.publish_decision()
-        elif not enough_rotation_to_be_a_scan and now - self.scan_started_at >= MAX_SCAN_SECONDS:
+        elif not enough_scan and now - self.scan_started_at >= MAX_SCAN_SECONDS:
             self.reset_scan_window()
 
     def reset_scan_window(self):
@@ -123,7 +123,7 @@ class DecisionMaker:
             direction for direction, count in self.blocked_counts.items()
             if count >= MIN_BLOCKED_REPORTS
         }
-        sensor_clear_directions = [
+        clear_by_sensor = [
             direction for direction in DIRECTIONS
             if direction not in blocked_directions
         ]
@@ -148,14 +148,14 @@ class DecisionMaker:
                 "blocked": sorted(blocked_directions),
                 "blocked_counts": dict(self.blocked_counts),
                 "seen_counts": dict(self.seen_counts),
-                "sensor_clear": sensor_clear_directions,
+                "sensor_clear": clear_by_sensor,
                 "valid_roads": valid_roads,
                 "ignored": came_from,
                 "intersection": self.current_intersection,
                 "timestamp": time.time(),
             }
             self.mqtt_client.send_data(LLM_TO_SIMUL, payload)
-            print(f"[Decision] Published to {LLM_TO_SIMUL}: {payload}")
+            print(f"[Decision] Sent -> {LLM_TO_SIMUL}: {payload}")
             self.reset_after_decision()
             return
 
@@ -169,14 +169,14 @@ class DecisionMaker:
             "blocked_counts": dict(self.blocked_counts),
             "seen_counts": dict(self.seen_counts),
             "clear": valid_options,
-            "sensor_clear": sensor_clear_directions,
+            "sensor_clear": clear_by_sensor,
             "valid_roads": valid_roads,
             "ignored": came_from,
             "intersection": self.current_intersection,
             "timestamp": time.time(),
         }
         self.mqtt_client.send_data(LLM_TO_SIMUL, payload)
-        print(f"[Decision] Published to {LLM_TO_SIMUL}: {payload}")
+        print(f"[Decision] Sent -> {LLM_TO_SIMUL}: {payload}")
 
         self.current_travel_direction = chosen_direction
         self.current_intersection = DIRECTION_TO_ROUTE_INDEX[chosen_direction]

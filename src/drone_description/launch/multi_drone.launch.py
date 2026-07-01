@@ -8,10 +8,10 @@ from launch_ros.actions import Node
 import xacro
 
 def generate_launch_description():
-    pkg_share = get_package_share_directory('drone_description')
-    default_urdf = os.path.join(pkg_share, 'urdf', 'drone.urdf')
-    default_drone2_urdf = os.path.join(pkg_share, 'urdf', 'drone2.urdf')
-    default_world = os.path.join(pkg_share, 'worlds', 'drone_world.sdf')
+    pkg_dir = get_package_share_directory('drone_description')
+    default_urdf = os.path.join(pkg_dir, 'urdf', 'drone.urdf')
+    default_drone2_urdf = os.path.join(pkg_dir, 'urdf', 'drone2.urdf')
+    default_world = os.path.join(pkg_dir, 'worlds', 'drone_world.sdf')
 
     urdf_arg = DeclareLaunchArgument('urdf_path', default_value=default_urdf)
     world_arg = DeclareLaunchArgument('world_path', default_value=default_world)
@@ -24,10 +24,10 @@ def generate_launch_description():
         launch_arguments={'gz_args': ['-r ', world_path]}.items()
     )
 
-    doc = xacro.process_file(default_urdf)
-    robot_desc = doc.toprettyxml(indent=' ')
-    drone2_doc = xacro.process_file(default_drone2_urdf)
-    drone2_robot_desc = drone2_doc.toprettyxml(indent=' ')
+    xacro_doc = xacro.process_file(default_urdf)
+    robot_desc = xacro_doc.toprettyxml(indent=' ')
+    drone2_xacro_doc = xacro.process_file(default_drone2_urdf)
+    drone2_robot_desc = drone2_xacro_doc.toprettyxml(indent=' ')
 
     drone1_robot_state_publisher_node = Node(
         package='robot_state_publisher',

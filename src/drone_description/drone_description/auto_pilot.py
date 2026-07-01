@@ -91,7 +91,7 @@ class AutoPilotNode(Node):
             )
         else:
             self.get_logger().warn(
-                "ros_gz_interfaces is unavailable; Gazebo set_pose resync is disabled."
+                "ros_gz_interfaces missing; set_pose resync off."
             )
 
         self.car_x = 0.0
@@ -126,7 +126,7 @@ class AutoPilotNode(Node):
         self.mqtt_client.connect_and_subscribe(LLM_TO_SIMUL)
 
         self.timer = self.create_timer(0.1, self.control_loop)
-        self.get_logger().info("Execution node ready: kinematics + Gazebo physics only.")
+        self.get_logger().info("Autopilot up.")
 
     def car_odom_callback(self, msg):
         self.car_x = msg.pose.pose.position.x
@@ -194,7 +194,7 @@ class AutoPilotNode(Node):
         if not self.drone_ready:
             missing.append("/drone1/odom")
 
-        self.get_logger().warn(f"Waiting for odometry from: {', '.join(missing)}")
+        self.get_logger().warn(f"Waiting odom from: {', '.join(missing)}")
         self.last_odom_wait_log_ns = now_ns
 
     def compute_lane_centered_car_command(self, speed):
@@ -286,7 +286,7 @@ class AutoPilotNode(Node):
         cmd.linear.x = 0.0
         cmd.linear.y = 0.0
         cmd.linear.z = 0.0
-        # mono spin, katholou drift sto scan
+        # mono spin sto scan
         cmd.angular.z = SCAN_ANGULAR_SPEED
         return cmd
 
@@ -298,7 +298,7 @@ class AutoPilotNode(Node):
         self.state = "STOP"
         self.stop_started_at = time.monotonic()
         self.scan_corner_x, self.scan_corner_y = ROUTE_CORNER_POINTS[self.route_index]
-        self.get_logger().warn("Intersection reached: STATE 1 STOP.")
+        self.get_logger().warn("Reached intersection: STOP.")
 
     def enter_scan_state(self):
         self.state = "360_SCAN"
@@ -307,7 +307,7 @@ class AutoPilotNode(Node):
         self.scan_last_yaw = self.drone_yaw
         self.scan_accumulated_yaw = 0.0
         self.pending_turn_direction = None
-        self.get_logger().warn("STATE 2 360_SCAN: drone rotating in place.")
+        self.get_logger().warn("360_SCAN: drone spins in place.")
 
     def update_scan_progress(self):
         delta = self.normalize_angle(self.drone_yaw - self.scan_last_yaw)
@@ -320,11 +320,11 @@ class AutoPilotNode(Node):
         self.target_yaw = self.route_yaw(self.target_route_index)
         self.pending_turn_direction = None
         self.state = "TURN_RESYNC"
-        self.get_logger().warn(f"STATE 4 TURN & RESYNC: turning {direction}.")
+        self.get_logger().warn(f"TURN_RESYNC: turning {direction}.")
 
     def snap_to_lane_center(self):
         if self.pose_client is None or not self.pose_client.service_is_ready():
-            self.get_logger().warn("set_pose service is not ready; skipping snap resync.")
+            self.get_logger().warn("set_pose not ready, skip snap resync.")
             return
 
         target_yaw = self.route_yaw(self.target_route_index)
@@ -339,7 +339,7 @@ class AutoPilotNode(Node):
 
         self.call_set_pose("hero_car", snap_x, snap_y, 0.5, target_yaw)
         self.call_set_pose("drone1", snap_x, snap_y, max(self.drone_z, 5.0), target_yaw)
-        self.get_logger().info("Gazebo set_pose resync requested for car and drone.")
+        self.get_logger().info("Asked Gazebo for car/drone set_pose resync.")
 
     def call_set_pose(self, name, x, y, z, yaw):
         request = SetEntityPose.Request()
@@ -372,7 +372,7 @@ class AutoPilotNode(Node):
             action = message.get("action")
             if action == "HOLD" and self.state in ("360_SCAN", "WAIT_DECISION"):
                 self.get_logger().warn(
-                    "Decision HOLD received at intersection %s: %s | blocked=%s "
+                    "HOLD at intersection %s: %s | blocked=%s "
                     "blocked_counts=%s seen_counts=%s"
                     % (
                         message.get("intersection"),
@@ -394,20 +394,20 @@ class AutoPilotNode(Node):
                 and decision_intersection != self.route_index
             ):
                 self.get_logger().warn(
-                    f"Ignoring stale decision for intersection {decision_intersection}; "
-                    f"currently at {self.route_index}."
+                    f"Skip stale decision for intersection {decision_intersection}; "
+                    f"now at {self.route_index}."
                 )
                 continue
 
             direction = message.get("direction")
             if direction not in DIRECTION_TO_ROUTE_INDEX:
-                self.get_logger().warn(f"Ignoring invalid turn direction: {direction}")
+                self.get_logger().warn(f"Skip invalid turn direction: {direction}")
                 continue
 
             if self.state in ("360_SCAN", "WAIT_DECISION"):
                 self.pending_turn_direction = direction
                 self.get_logger().info(
-                    "Decision received from Koubas: TURN %s | clear=%s "
+                    "Got TURN %s | clear=%s "
                     "sensor_clear=%s valid_roads=%s blocked=%s "
                     "blocked_counts=%s seen_counts=%s ignored=%s"
                     % (
@@ -458,7 +458,7 @@ class AutoPilotNode(Node):
                     self.enter_turn_state(self.pending_turn_direction)
                 else:
                     self.state = "WAIT_DECISION"
-                    self.get_logger().warn("Scan complete; waiting for llm/to/simul decision.")
+                    self.get_logger().warn("Scan done; waiting llm/to/simul decision.")
 
         elif self.state == "WAIT_DECISION":
             if self.pending_turn_direction is not None:
@@ -472,7 +472,7 @@ class AutoPilotNode(Node):
                 self.snap_to_lane_center()
                 self.route_index = self.target_route_index
                 self.state = "DRIVE"
-                self.get_logger().info("Turn complete; drone heading resynced to car.")
+                self.get_logger().info("Turn done; drone heading synced to car.")
             else:
                 car_twist.linear.x = CAR_TURN_SPEED
                 car_twist.angular.z = CAR_TURN_RATE if angle_diff > 0.0 else -CAR_TURN_RATE

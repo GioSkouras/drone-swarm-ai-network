@@ -41,9 +41,9 @@ cleanup() {
 
 trap cleanup INT TERM EXIT
 
-echo "=========================================================="
-echo " Starting Autonomous Intersection Navigation (LLM Driven) "
-echo "=========================================================="
+echo "=========================================="
+echo " Start drone swarm local run "
+echo "=========================================="
 
 # pame sto workspace
 cd ~/Documents/drone-swarm-ai-network || exit
@@ -52,7 +52,7 @@ cd ~/Documents/drone-swarm-ai-network || exit
 source /opt/ros/jazzy/setup.zsh
 export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
 
-echo "\nCleaning up stale local nodes..."
+echo "\nCleaning old local nodes..."
 pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
 pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
 pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
@@ -64,27 +64,27 @@ pkill -f "/drone_description/drone_perception" 2>/dev/null || true
 pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
 pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
 
-echo "\nBuilding the workspace..."
+echo "\nBuilding workspace..."
 colcon build
 
 source install/setup.zsh
 
 if pgrep -x mosquitto >/dev/null 2>&1; then
-    echo "\nMQTT broker already running."
+    echo "\nMQTT broker already up."
 elif command -v mosquitto >/dev/null 2>&1; then
     echo "\nStarting local MQTT broker..."
     mosquitto -p 1883 >/tmp/drone_swarm_mosquitto.log 2>&1 &
     MQTT_PID=$!
     sleep 1
     if ! kill -0 $MQTT_PID >/dev/null 2>&1; then
-        echo "⚠️  Mosquitto did not stay running. Check /tmp/drone_swarm_mosquitto.log"
+        echo "Mosquitto exited. Check /tmp/drone_swarm_mosquitto.log"
         MQTT_PID=""
     fi
 else
-    echo "\n⚠️  mosquitto not found. Make sure an MQTT broker is running on 127.0.0.1:1883."
+    echo "\nmosquitto not found. Run broker on 127.0.0.1:1883."
 fi
 
-echo "\nStarting Gazebo and the ROS 2 network..."
+echo "\nStarting Gazebo + ROS 2..."
 
 # gazebo me ton kosmo mas
 ros2 launch drone_description multi_drone.launch.py &
@@ -118,8 +118,8 @@ echo "Starting Drone2 Vanguard YOLO publisher..."
 ros2 run drone_description drone2_perception &
 DRONE2_PERCEPTION_PID=$!
 
-echo "\n✅ All local systems are running smoothly!"
-echo "🌐 Ready for the LLM (Kouvas) to connect via MQTT."
+echo "\nAll local systems are up."
+echo "Ready for LLM (Kouvas) via MQTT."
 echo "Press Ctrl+C to shut everything down safely."
 
 wait

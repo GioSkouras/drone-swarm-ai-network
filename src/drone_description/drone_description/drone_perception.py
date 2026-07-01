@@ -23,7 +23,7 @@ PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
 ACCEPTED_OBSTACLES = {"Car", "Truck", "Bus", "Person"}
 
-# generalize the classes 
+# map classes se pio genika labels
 CATEGORY_MAP = {
     "pedestrian": "Person", 
     "people": "Person", 
@@ -61,7 +61,7 @@ class DronePerceptionNode(Node):
             10,
         )
 
-        self.get_logger().info("Drone perception online: 360 radar mode.")
+        self.get_logger().info("Drone1 perception up.")
 
     def camera_callback(self, msg):
         global latest_raw_frame
@@ -70,7 +70,7 @@ class DronePerceptionNode(Node):
             with frame_lock:
                 latest_raw_frame = cv_image
         except Exception as exc:
-            self.get_logger().error(f"Camera conversion failed: {exc}")
+            self.get_logger().error(f"Camera convert failed: {exc}")
 
     def odom_callback(self, msg):
         global latest_direction
@@ -149,13 +149,13 @@ def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
 
     model = YOLO("newway.pt")
-    node.get_logger().info(f"YOLO class map: {model.names}")
+    node.get_logger().info(f"YOLO map: {model.names}")
     last_report_time = 0.0
 
     while rclpy.ok():
         with frame_lock:
             frame_to_process = None if latest_raw_frame is None else latest_raw_frame.copy()
-            current_direction = latest_direction
+            cur_dir = latest_direction
 
         if frame_to_process is None:
             time.sleep(0.01)
@@ -207,7 +207,7 @@ def yolo_worker(node, mqtt_client, category_map):
 
         now = time.time()
         if now - last_report_time >= REPORT_INTERVAL_SECONDS:
-            report = build_report(current_direction, accepted_detections)
+            report = build_report(cur_dir, accepted_detections)
             mqtt_client.send_data(DRONE_TO_LLM, report)
             last_report_time = now
 
@@ -225,9 +225,9 @@ def main(args=None):
     mqtt_client = MyMQTTClient()
     try:
         mqtt_client.connect_as_publisher()
-        node.get_logger().info(f"MQTT publisher connected on {DRONE_TO_LLM}.")
+        node.get_logger().info(f"MQTT pub ok on {DRONE_TO_LLM}.")
     except Exception as exc:
-        node.get_logger().error(f"MQTT connection failed: {exc}")
+        node.get_logger().error(f"MQTT connect failed: {exc}")
 
     yolo_thread = threading.Thread(
         target=yolo_worker,

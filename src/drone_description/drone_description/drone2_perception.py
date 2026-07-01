@@ -52,7 +52,7 @@ class Drone2PerceptionNode(Node):
             10,
         )
 
-        self.get_logger().info("Drone2 Vanguard perception online.")
+        self.get_logger().info("Drone2 perception up.")
 
     def camera_callback(self, msg):
         global latest_raw_frame
@@ -61,7 +61,7 @@ class Drone2PerceptionNode(Node):
             with frame_lock:
                 latest_raw_frame = cv_image
         except Exception as exc:
-            self.get_logger().error(f"Drone2 camera conversion failed: {exc}")
+            self.get_logger().error(f"Drone2 camera convert failed: {exc}")
 
     def odom_callback(self, msg):
         global latest_direction
@@ -109,10 +109,10 @@ def build_report(direction, detections):
 def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
 
-    node.get_logger().info("Drone2 loading YOLO model newway.pt...")
+    node.get_logger().info("Drone2 loading YOLO newway.pt...")
     model = YOLO("newway.pt")
-    node.get_logger().info(f"Drone2 YOLO class map: {model.names}")
-    node.get_logger().info("Drone2 YOLO worker running.")
+    node.get_logger().info(f"Drone2 YOLO map: {model.names}")
+    node.get_logger().info("Drone2 YOLO loop up.")
     last_report_time = 0.0
     last_log_time = 0.0
     last_report_signature = None
@@ -120,7 +120,7 @@ def yolo_worker(node, mqtt_client, category_map):
     while rclpy.ok():
         with frame_lock:
             frame_to_process = None if latest_raw_frame is None else latest_raw_frame.copy()
-            current_direction = latest_direction
+            cur_dir = latest_direction
 
         if frame_to_process is None:
             time.sleep(0.01)
@@ -171,7 +171,7 @@ def yolo_worker(node, mqtt_client, category_map):
 
         now = time.time()
         detection_signature = (
-            current_direction,
+            cur_dir,
             tuple(
                 sorted(
                     (detection["label"], round(detection["area_percent"]))
@@ -186,12 +186,12 @@ def yolo_worker(node, mqtt_client, category_map):
             if now - last_log_time >= VANGUARD_LOG_INTERVAL_SECONDS:
                 labels = sorted({detection["label"] for detection in accepted_detections})
                 node.get_logger().info(
-                    f"Drone2 early warning: {labels} toward {current_direction}."
+                    f"Drone2 warning: {labels} to {cur_dir}."
                 )
                 last_log_time = now
             mqtt_client.send_data(
                 DRONE_TO_LLM,
-                build_report(current_direction, accepted_detections),
+                build_report(cur_dir, accepted_detections),
             )
             last_report_time = now
             last_report_signature = detection_signature
@@ -210,9 +210,9 @@ def main(args=None):
     mqtt_client = MyMQTTClient()
     try:
         mqtt_client.connect_as_publisher()
-        node.get_logger().info(f"Drone2 MQTT publisher connected on {DRONE_TO_LLM}.")
+        node.get_logger().info(f"Drone2 MQTT pub ok on {DRONE_TO_LLM}.")
     except Exception as exc:
-        node.get_logger().error(f"Drone2 MQTT connection failed: {exc}")
+        node.get_logger().error(f"Drone2 MQTT connect failed: {exc}")
 
     yolo_thread = threading.Thread(
         target=yolo_worker,

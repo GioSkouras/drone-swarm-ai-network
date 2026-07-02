@@ -3,6 +3,7 @@ import os
 import threading
 import time
 
+# Ensure Qt can find system fonts for OpenCV GUI on some systems
 os.environ.setdefault("QT_QPA_FONTDIR", "/usr/share/fonts/truetype/dejavu")
 
 import cv2
@@ -34,6 +35,7 @@ VANGUARD_REFRESH_SECONDS = 8.0
 VANGUARD_LOG_INTERVAL_SECONDS = 10.0
 
 
+# ROS2 node handling camera and odometry subscriptions and shared state
 class Drone2PerceptionNode(Node):
     def __init__(self):
         super().__init__("drone2_perception_node")
@@ -54,6 +56,7 @@ class Drone2PerceptionNode(Node):
 
         self.get_logger().info("Drone2 perception up.")
 
+    # Callback for incoming camera images: convert and store latest frame
     def camera_callback(self, msg):
         global latest_raw_frame
         try:
@@ -63,8 +66,10 @@ class Drone2PerceptionNode(Node):
         except Exception as exc:
             self.get_logger().error(f"Drone2 camera convert failed: {exc}")
 
+    # Callback for odometry: extract yaw and map to coarse heading
     def odom_callback(self, msg):
         global latest_direction
+        # Extract quaternion and compute yaw angle in degrees [0,360)
         q = msg.pose.pose.orientation
         siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
         cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
@@ -83,6 +88,7 @@ class Drone2PerceptionNode(Node):
             latest_direction = heading
 
 
+# Build compact MQTT report from detections and direction
 def build_report(direction, detections):
     if detections:
         primary = max(detections, key=lambda item: item["confidence"])
@@ -106,9 +112,12 @@ def build_report(direction, detections):
     }
 
 
+# Background worker that runs YOLO tracker, filters detections, and publishes
+# periodic MQTT reports
 def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
 
+    # Load YOLO model weights from local file
     node.get_logger().info("Drone2 loading YOLO newway.pt...")
     model = YOLO("newway.pt")
     node.get_logger().info(f"Drone2 YOLO map: {model.names}")
@@ -118,14 +127,17 @@ def yolo_worker(node, mqtt_client, category_map):
     last_report_signature = None
 
     while rclpy.ok():
+        # copy shared frame and direction under lock for thread safety
         with frame_lock:
             frame_to_process = None if latest_raw_frame is None else latest_raw_frame.copy()
             cur_dir = latest_direction
 
+        # no frame available yet -> small sleep and retry
         if frame_to_process is None:
             time.sleep(0.01)
             continue
 
+        # compute frame dimensions and run tracker on the frame
         frame_height, frame_width = frame_to_process.shape[:2]
         results = model.track(
             frame_to_process,
@@ -145,12 +157,15 @@ def yolo_worker(node, mqtt_client, category_map):
                 confidence = float(result.conf[0])
                 label = normalize_label(model.names[cls_id], category_map)
 
+                # compute bounding box size and area as percent of frame
                 box_width = max(0, x2 - x1)
                 box_height = max(0, y2 - y1)
                 area_percent = (
                     (box_width * box_height) / float(frame_width * frame_height)
                 ) * 100.0
 
+                # Final filters before adding detection:
+                # - class acceptance, confidence, minimum area, not ego vehicle
                 if label not in ACCEPTED_OBSTACLES:
                     continue
                 if confidence <= CONFIDENCE_THRESHOLD:
@@ -170,6 +185,7 @@ def yolo_worker(node, mqtt_client, category_map):
                 accepted_boxes.append((x1, y1, x2, y2, label, confidence, area_percent))
 
         now = time.time()
+        # compute a signature of current detections+direction to detect changes
         detection_signature = (
             cur_dir,
             tuple(
@@ -200,6 +216,7 @@ def yolo_worker(node, mqtt_client, category_map):
             latest_detections = accepted_boxes
 
 
+# Program entry: initialize ROS, start threads, run loop
 def main(args=None):
     rclpy.init(args=args)
     node = Drone2PerceptionNode()

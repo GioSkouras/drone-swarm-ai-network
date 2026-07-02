@@ -3,6 +3,7 @@ import os
 import threading
 import time
 
+# Ensure Qt can find system fonts for OpenCV GUI on some systems
 os.environ.setdefault("QT_QPA_FONTDIR", "/usr/share/fonts/truetype/dejavu")
 
 import cv2
@@ -23,7 +24,8 @@ PERSON_MIN_BOX_AREA_PERCENT = 0.35
 REPORT_INTERVAL_SECONDS = 0.25
 ACCEPTED_OBSTACLES = {"Car","Truck","Bus","Person"}
 
-# map classes se pio genika labels
+# MAP of raw YOLO labels to canonical project categories to unify different label variations that are not relevant to the project.
+# For example, "people" and "pedestrian" are both mapped to "Person".
 CATEGORY_MAP = {
     "pedestrian": "Person", 
     "people": "Person", 
@@ -43,6 +45,8 @@ latest_direction = "UNKNOWN"
 frame_lock = threading.Lock()
 
 
+# ROS2 node handling camera and odometry subscriptions and shared state
+# This node is responsible for receiving camera images and odometry data, converting the images to OpenCV format
 class DronePerceptionNode(Node):
     def __init__(self):
         super().__init__("drone_perception_node")
@@ -63,6 +67,7 @@ class DronePerceptionNode(Node):
 
         self.get_logger().info("Drone1 perception up.")
 
+    # Callback for incoming camera images: convert and store latest frame
     def camera_callback(self, msg):
         global latest_raw_frame
         try:
@@ -72,8 +77,10 @@ class DronePerceptionNode(Node):
         except Exception as exc:
             self.get_logger().error(f"Camera convert failed: {exc}")
 
+    # Callback for odometry: extract yaw and map to coarse heading
     def odom_callback(self, msg):
         global latest_direction
+        # Extract quaternion and compute yaw angle in degrees [0,360)
         q = msg.pose.pose.orientation
         siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
         cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
@@ -92,10 +99,12 @@ class DronePerceptionNode(Node):
             latest_direction = heading
 
 
+# Heuristic to detect whether a `Car` box is the ego vehicle (ignore it)
 def is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
     if label != "Car":
         return False
 
+    # compute box center, dimensions and relative area
     box_center_x = (x1 + x2) / 2.0
     box_center_y = (y1 + y2) / 2.0
     box_width = max(0, x2 - x1)
@@ -106,22 +115,25 @@ def is_ego_hero_car(x1, y1, x2, y2, frame_width, frame_height, label):
     lower_frame = box_center_y >= 0.78 * frame_height or y2 >= 0.90 * frame_height
     large_near_bottom = box_area_ratio >= 0.08 and y2 >= 0.82 * frame_height
 
-    # kratame eksw to diko mas autokinito apo to camera feed
+    # ignore our own vehicle seen in the lower center of the frame
     return centered_x and lower_frame and large_near_bottom
 
 
+# Normalize raw detector labels to canonical project categories
 def normalize_label(raw_label, category_map):
     cleaned_label = str(raw_label).strip().lower().replace("_", " ").replace("-", " ")
     mapped = category_map.get(cleaned_label, cleaned_label.title().replace(" ", ""))
     return mapped
 
 
+# Return minimum area percent threshold depending on label
 def min_area_percent_for_label(label):
     if label == "Person":
         return PERSON_MIN_BOX_AREA_PERCENT
     return MIN_BOX_AREA_PERCENT
 
 
+# Build compact MQTT report from detections and direction
 def build_report(direction, detections):
     if detections:
         primary = max(detections, key=lambda item: item["confidence"])
@@ -145,22 +157,28 @@ def build_report(direction, detections):
     }
 
 
+# Background worker that runs YOLO tracker, filters detections, and publishes
+# periodic MQTT reports
 def yolo_worker(node, mqtt_client, category_map):
     global latest_raw_frame, latest_detections, latest_direction
 
+    # Load YOLO model weights from local file
     model = YOLO("newway.pt")
     node.get_logger().info(f"YOLO map: {model.names}")
     last_report_time = 0.0
 
     while rclpy.ok():
+        # copy shared frame and direction under lock for thread safety
         with frame_lock:
             frame_to_process = None if latest_raw_frame is None else latest_raw_frame.copy()
             cur_dir = latest_direction
 
+        # no frame available yet -> small sleep and retry
         if frame_to_process is None:
             time.sleep(0.01)
             continue
 
+        # compute frame dimensions and run tracker on the frame
         frame_height, frame_width = frame_to_process.shape[:2]
         results = model.track(
             frame_to_process,
@@ -180,13 +198,15 @@ def yolo_worker(node, mqtt_client, category_map):
                 confidence = float(result.conf[0])
                 label = normalize_label(model.names[cls_id], category_map)
 
+                # compute bounding box size and area as percent of frame
                 box_width = max(0, x2 - x1)
                 box_height = max(0, y2 - y1)
                 area_percent = (
                     (box_width * box_height) / float(frame_width * frame_height)
                 ) * 100.0
 
-                # teliko filtro prin paei sto mqtt
+                # Final filters before adding detection:
+                # - class acceptance, confidence, minimum area, not ego vehicle
                 if label not in ACCEPTED_OBSTACLES:
                     continue
                 if confidence <= CONFIDENCE_THRESHOLD:
@@ -215,6 +235,7 @@ def yolo_worker(node, mqtt_client, category_map):
             latest_detections = accepted_boxes
 
 
+# Program entry: initialize ROS, start threads, run debug display loop
 def main(args=None):
     rclpy.init(args=args)
     node = DronePerceptionNode()

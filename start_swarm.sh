@@ -1,27 +1,45 @@
 #!/bin/zsh
 set -e
 
+workspace_dir="${0:A:h}" 
+#to $0 einai to onoma h monopati tou script.
+#tο :A to metratrepei se absolute path.
+#to :h krata mono ton head fakelo pou periexei to script.
+#ara h metravliti workspace_dir periexei to script.
+
+ros_setup_file="${ROS_SETUP:-/opt/ros/${ROS_DISTRO:-jazzy}/setup.zsh}"
+
 LAUNCH_PID=""
 DECISION_PID=""
 AUTOPILOT_PID=""
 DRONE2_VANGUARD_PID=""
 DRONE2_PERCEPTION_PID=""
+DRONE1_PERCEPTION_PID=""
 MQTT_PID=""
 CLEANED_UP=0
 
-cleanup() {
-    if [ "$CLEANED_UP" = "1" ]; then
-        return
+start_in_terminal() {
+    local window_title="$1"
+    shift
+    local command_line="$1"
+
+    # An den yparxei grafiko terminal, to trexoume se background gia na min stamataei to script.
+    if command -v gnome-terminal >/dev/null 2>&1; then
+        gnome-terminal --title="$window_title" -- zsh -lc "$command_line" &
+    elif command -v konsole >/dev/null 2>&1; then
+        konsole --new-tab -p tabtitle="$window_title" -e zsh -lc "$command_line" &
+    elif command -v xterm >/dev/null 2>&1; then
+        xterm -T "$window_title" -e zsh -lc "$command_line" &
+    else
+        echo "No graphical terminal found. Running $window_title in background."
+        zsh -lc "$command_line" &
     fi
-    CLEANED_UP=1
 
-    echo "\nShutting down all nodes..."
-    for pid in "$DRONE2_PERCEPTION_PID" "$DRONE2_VANGUARD_PID" "$AUTOPILOT_PID" "$DECISION_PID" "$LAUNCH_PID"; do
-        if [ -n "$pid" ]; then
-            kill "$pid" 2>/dev/null || true
-        fi
-    done
+    echo $!
+}
 
+stop_old_nodes() {
+    # Ksanakatharizoyme opoio palio node eixe meinei apo proigoumeno run.
     pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
     pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
     pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
@@ -33,6 +51,22 @@ cleanup() {
     pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
     pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
     pkill -f "ros2 launch drone_description multi_drone.launch.py" 2>/dev/null || true
+}
+
+cleanup() {
+    if [ "$CLEANED_UP" = "1" ]; then
+        return
+    fi
+    CLEANED_UP=1
+
+    echo "\nShutting down all nodes..."
+    for pid in "$DRONE2_PERCEPTION_PID" "$DRONE2_VANGUARD_PID" "$DRONE1_PERCEPTION_PID" "$AUTOPILOT_PID" "$DECISION_PID" "$LAUNCH_PID"; do
+        if [ -n "$pid" ]; then
+            kill "$pid" 2>/dev/null || true
+        fi
+    done
+
+    stop_old_nodes
 
     if [ -n "$MQTT_PID" ]; then
         kill "$MQTT_PID" 2>/dev/null || true
@@ -46,28 +80,25 @@ echo " Start drone swarm local run "
 echo "=========================================="
 
 # pame sto workspace
-cd ~/Documents/drone-swarm-ai-network || exit
+cd "$workspace_dir" || exit
 
 # ros kai fonts gia opencv
-source /opt/ros/jazzy/setup.zsh
+if [ ! -f "$ros_setup_file" ]; then
+    echo "ROS setup file not found: $ros_setup_file"
+    echo "Set ROS_SETUP or ROS_DISTRO to a valid ROS 2 install."
+    exit 1
+fi
+
+source "$ros_setup_file"
 export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu
 
 echo "\nCleaning old local nodes..."
-pkill -f "ros2 run drone_description auto_pilot" 2>/dev/null || true
-pkill -f "ros2 run drone_description decision_maker" 2>/dev/null || true
-pkill -f "ros2 run drone_description drone_perception" 2>/dev/null || true
-pkill -f "ros2 run drone_description drone2_perception" 2>/dev/null || true
-pkill -f "ros2 run drone_description drone2_vanguard" 2>/dev/null || true
-pkill -f "/drone_description/auto_pilot" 2>/dev/null || true
-pkill -f "/drone_description/decision_maker" 2>/dev/null || true
-pkill -f "/drone_description/drone_perception" 2>/dev/null || true
-pkill -f "/drone_description/drone2_perception" 2>/dev/null || true
-pkill -f "/drone_description/drone2_vanguard" 2>/dev/null || true
+stop_old_nodes
 
 echo "\nBuilding workspace..."
 colcon build
 
-source install/setup.zsh
+source "$workspace_dir/install/setup.zsh"
 
 if pgrep -x mosquitto >/dev/null 2>&1; then
     echo "\nMQTT broker already up."
@@ -101,7 +132,7 @@ sleep 1
 
 # skouras: kamera kai yolo gia drone1
 echo "Launching YOLO Vision Dashboard (Skouras)..."
-gnome-terminal --title="YOLO Vision Dashboard" -- zsh -c "source /opt/ros/jazzy/setup.zsh; source ~/Documents/drone-swarm-ai-network/install/setup.zsh; export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu; ros2 run drone_description drone_perception; exec zsh"
+DRONE1_PERCEPTION_PID="$(start_in_terminal "YOLO Vision Dashboard" "source '$ros_setup_file'; source '$workspace_dir/install/setup.zsh'; export QT_QPA_FONTDIR=/usr/share/fonts/truetype/dejavu; ros2 run drone_description drone_perception; exec zsh")"
 sleep 3
 
 # vaios: kinisi kai resync

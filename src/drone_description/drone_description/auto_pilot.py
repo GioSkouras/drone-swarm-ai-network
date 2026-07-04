@@ -17,31 +17,30 @@ except ImportError:
 
 
 #tuning gia na kratame to drone piso apo to amaksi xoris na to parasteinei.
-DRONE_KP_ALONG = 0.55
-DRONE_KP_CROSS = 0.85
+DRONE_KP_ALONG = 0.55# einai to poso piso prepei na brisketai to drone apo to amaksi
+DRONE_KP_CROSS = 0.85# einai to poso dipla prepei na brisketai to drone apo to amaksi
 DRONE_MAX_ALONG_CORRECTION = 1.4
 DRONE_MAX_CROSS_CORRECTION = 2.2
 DRONE_MAX_SPEED = 5.0
-DRONE_KP_YAW = 1.2
-DRONE_MAX_ANG_Z = 1.2
+DRONE_KP_YAW = 1.2# gia na min gurnaei to drone dipla apo to amaksi.
+DRONE_MAX_ANG_Z = 1.2 
 
 #setings gia lane following kai srofes tou amaksiou.
-CAR_CRUISE_SPEED = 3.8
+CAR_CRUISE_SPEED = 3.8# taxitita amaksiou
 CAR_TURN_SPEED= 1.25
 CAR_TURN_RATE = 0.9
 CAR_HEADING_KP= 2.8
 CAR_MAX_STEER = 0.55
 CAR_LANE_KP= 0.018
-CAR_MAX_LANE_HEADING =math.radians(12.0)
+CAR_MAX_LANE_HEADING =math.radians(12.0)#ousiastika metatrepo 12 moires se aktina , gia na kserw poso strivei to amaksi 
 
 #xronika oria gia stop,scan kai elegxo an teleiose h strofi.
 STOP_HOLD_SECONDS = 1.0
 INTERSECTION_TRIGGER_DISTANCE = 18.0
 SCAN_ANGULAR_SPEED =0.75
-SCAN_MIN_SECONDS = (2.0 * math.pi) / SCAN_ANGULAR_SPEED
+SCAN_MIN_SECONDS = (2.0 * math.pi) / SCAN_ANGULAR_SPEED# h diairesi ginete gia na kseroume poso xrono prepei na gurnaei to drone gia 360 moires.
 SCAN_TIMEOUT_SECONDS = SCAN_MIN_SECONDS + 2.5
-TURN_COMPLETE_TOLERANCE = math.radians(2.0)
-
+TURN_COMPLETE_TOLERANCE = math.radians(2.0)#ousiastika an oso strivei to amaksi to angle tou einai < 2 moires tote teleiose h strofi kai prepei na paei sto kentro tou kainourgiou dromou.
 DIRECTION_TO_ROUTE_INDEX = {
     "EAST": 0,
     "NORTH": 1,
@@ -50,24 +49,28 @@ DIRECTION_TO_ROUTE_INDEX = {
 }
 
 ROUTE_DIRECTIONS = ["EAST", "NORTH", "WEST", "SOUTH"]
+#ta route yaws einai oi idanikes gwnies gia kathe suntetagmeni oste to amaksi na einai stin mesi tou dromoy.
 ROUTE_YAWS = [
     0.0,
     math.radians(90.0),
     math.radians(180.0),
     math.radians(-90.0),
 ]
+#kentro kathe loridas
 ROUTE_CENTER_POINTS = [
     (0.0,-200.0),
     (200.0,0.0),
     (0.0,200.0),
     (-200.0,0.0),
 ]
+#ta targets mas
 INTERSECTION_POINTS = [
     (215.0,-200.0),
     (200.0,215.0),
     (-215.0,200.0),
     (-200.0,-215.0),
 ]
+#auto einai gia to snap back meta apo strofi, oste na paei sto kentro tou kainourgiou dromou.
 ROUTE_CORNER_POINTS = [
     (200.0,-200.0),
     (200.0,200.0),
@@ -81,12 +84,12 @@ class AutoPilotNode(Node):
         super().__init__("auto_pilot_node")
 
         #cmds kinisis gia amaksi kai drone.
-        self.car_pub = self.create_publisher(Twist, "/hero_car/cmd_vel", 10)
-        self.drone_pub = self.create_publisher(Twist, "/drone1/cmd_vel", 10)
+        self.car_pub = self.create_publisher(Twist,"/hero_car/cmd_vel",10)
+        self.drone_pub = self.create_publisher(Twist,"/drone1/cmd_vel",10)
 
         #odom gia na kserei to node pou vrisketai to kathena.
-        self.create_subscription(Odometry, "/odom", self.car_odom_callback, 10)
-        self.create_subscription(Odometry, "/drone1/odom", self.drone_odom_callback, 10)
+        self.create_subscription(Odometry,"/odom", self.car_odom_callback, 10)
+        self.create_subscription(Odometry,"/drone1/odom", self.drone_odom_callback, 10)
 
         #set_pose client gia to resync meta apo strofi.
         self.pose_client = None
@@ -97,9 +100,9 @@ class AutoPilotNode(Node):
             )
         else:
             self.get_logger().warn(
-                "ros_gz_interfaces missing; set_pose resync off."
+                "ros_gz_interfaces missing;set_pose resync off."
             )
-
+        #arxikes sintetagmenes gia amaksi kai drone,arxika to drone brisketai piso apo to amaksi.
         self.car_x = 0.0
         self.car_y = 0.0
         self.car_yaw = 0.0
@@ -138,6 +141,9 @@ class AutoPilotNode(Node):
         self.timer = self.create_timer(0.1,self.control_loop)
         self.get_logger().info("Autopilot up.")
 
+    #callback 1: akouei diarkos tin odom touy autokinitou apo to gazbo.
+    #kai apothikeuei tis sintetagmenes kai tin gonia tou amaksiou etsi oste na mporoume na kanoume lane centering kai na min gurnaei dipla apo to amaksi.
+
     def car_odom_callback(self, msg):
         self.car_x = msg.pose.pose.position.x
         self.car_y = msg.pose.pose.position.y
@@ -147,6 +153,8 @@ class AutoPilotNode(Node):
         self.car_angular_z = msg.twist.twist.angular.z
         self.car_ready= True
 
+    #callback 2: akouei diarkos tin odom tou drone apo to gazbo.
+    #xrisimeiei gia na akoulouthei to drone stathera pano apo to amaksi kai na gia na metraei an teleiose h strofi 360 moires (360_SCAN).
     def drone_odom_callback(self, msg):
         self.drone_x = msg.pose.pose.position.x
         self.drone_y= msg.pose.pose.position.y
@@ -162,7 +170,7 @@ class AutoPilotNode(Node):
         cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
         return math.atan2(siny_cosp, cosy_cosp)
 
-    def yaw_to_quaternion(self,yaw):
+    def yaw_to_quaternion(self,yaw):#to antitheto me panw
         pose = Pose()
         pose.orientation.z = math.sin(yaw / 2.0)
         pose.orientation.w = math.cos(yaw / 2.0)
@@ -189,11 +197,13 @@ class AutoPilotNode(Node):
         scale = max_length / length
         return x * scale, y * scale
 
+    #Briskei th sosti gonia tou dromou.
     def route_yaw(self, index=None):
         if index is None:
             index = self.route_index
         return ROUTE_YAWS[index % len(ROUTE_YAWS)]
 
+    #Briskei to onoma tou dromou (px "EAST", "NORTH").
     def route_direction(self, index=None):
         if index is None:
             index = self.route_index
@@ -344,9 +354,9 @@ class AutoPilotNode(Node):
 
     def enter_turn_state(self, direction):
         #metatrepoume tin epilegmeni diadromi se target route index.
-        self.target_route_index = DIRECTION_TO_ROUTE_INDEX[direction]
+        self.target_route_index =DIRECTION_TO_ROUTE_INDEX[direction]
         self.target_yaw = self.route_yaw(self.target_route_index)
-        self.pending_turn_direction = None
+        self.pending_turn_direction= None
         self.state = "TURN_RESYNC"
         self.get_logger().warn(f"TURN_RESYNC: turning {direction}.")
 

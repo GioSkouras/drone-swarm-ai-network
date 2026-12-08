@@ -21,10 +21,10 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='vaios',
-    maintainer_email='vaios@todo.com',
-    description='Drone Swarm Simulation Package',
-    license='Apache License 2.0',
+    maintainer='GioSkouras',
+    maintainer_email='GioSkouras@users.noreply.github.com',
+    description='ROS 2 and Gazebo simulation for autonomous two-drone swarm navigation',
+    license='Apache-2.0',
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [

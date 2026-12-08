@@ -3,9 +3,9 @@
 <package format="3">
   <name>drone_description</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="vaios.panagiotoy@gmail.com">vaios</maintainer>
-  <license>TODO: License declaration</license>
+  <description>ROS 2 and Gazebo simulation for autonomous two-drone swarm navigation.</description>
+  <maintainer email="GioSkouras@users.noreply.github.com">GioSkouras</maintainer>
+  <license>Apache-2.0</license>
 
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
